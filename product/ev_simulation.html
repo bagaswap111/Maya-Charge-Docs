@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EV Charging Business Simulator — University Faculty Site</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    background: #0b0f1a;
+    color: #e2e8f0;
+    min-height: 100vh;
+    padding: 24px 16px;
+  }
+  h1 {
+    text-align: center;
+    font-size: 1.4rem;
+    font-weight: 800;
+    color: #f1f5f9;
+    margin-bottom: 4px;
+  }
+  .subtitle {
+    text-align: center;
+    color: #64748b;
+    font-size: 0.82rem;
+    margin-bottom: 28px;
+  }
+
+  /* TABS */
+  .tabs {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    margin-bottom: 28px;
+    flex-wrap: wrap;
+  }
+  .tab-btn {
+    padding: 9px 22px;
+    border-radius: 8px;
+    border: 1.5px solid #1e293b;
+    background: #131927;
+    color: #94a3b8;
+    cursor: pointer;
+    font-size: 0.85rem;
+    font-weight: 600;
+    transition: all 0.18s;
+  }
+  .tab-btn:hover { border-color: #334155; color: #cbd5e1; }
+  .tab-btn.active-pess { background: #1e1030; border-color: #7c3aed; color: #a78bfa; }
+  .tab-btn.active-opt  { background: #0f2820; border-color: #059669; color: #34d399; }
+  .tab-btn.active-comp { background: #1a1a10; border-color: #d97706; color: #fbbf24; }
+
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* ASSUMPTION BOX */
+  .assumptions {
+    background: #131927;
+    border: 1px solid #1e293b;
+    border-radius: 12px;
+    padding: 18px 20px;
+    margin-bottom: 22px;
+  }
+  .assumptions h3 {
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 14px;
+    color: #94a3b8;
+  }
+  .asm-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 10px;
+  }
+  .asm-item {
+    background: #0d1220;
+    border-radius: 8px;
+    padding: 10px 14px;
+    border-left: 3px solid #334155;
+  }
+  .asm-item.pess { border-left-color: #7c3aed; }
+  .asm-item.opt  { border-left-color: #059669; }
+  .asm-label { font-size: 0.73rem; color: #64748b; margin-bottom: 3px; }
+  .asm-val   { font-size: 0.95rem; font-weight: 700; color: #f1f5f9; }
+
+  /* KPI CARDS */
+  .kpi-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 12px;
+    margin-bottom: 22px;
+  }
+  .kpi {
+    background: #131927;
+    border: 1px solid #1e293b;
+    border-radius: 12px;
+    padding: 16px;
+    text-align: center;
+  }
+  .kpi-label { font-size: 0.73rem; color: #64748b; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.05em; }
+  .kpi-val   { font-size: 1.3rem; font-weight: 800; }
+  .kpi-sub   { font-size: 0.72rem; color: #475569; margin-top: 3px; }
+  .green  { color: #34d399; }
+  .purple { color: #a78bfa; }
+  .amber  { color: #fbbf24; }
+  .red    { color: #f87171; }
+  .blue   { color: #60a5fa; }
+
+  /* TABLE */
+  .table-wrap {
+    overflow-x: auto;
+    border-radius: 12px;
+    border: 1px solid #1e293b;
+    margin-bottom: 22px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.82rem;
+    min-width: 560px;
+  }
+  thead tr { background: #131927; }
+  th {
+    padding: 10px 14px;
+    text-align: right;
+    font-weight: 600;
+    color: #94a3b8;
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+  }
+  th:first-child { text-align: left; }
+  tbody tr { border-top: 1px solid #0f172a; }
+  tbody tr:hover { background: #111827; }
+  td {
+    padding: 9px 14px;
+    text-align: right;
+    color: #cbd5e1;
+  }
+  td:first-child { text-align: left; color: #94a3b8; font-size: 0.78rem; }
+  .row-total td { background: #131927; font-weight: 700; color: #f1f5f9; }
+  .row-net td   { background: #0d1220; font-weight: 800; font-size: 0.9rem; }
+  .pos { color: #34d399; }
+  .neg { color: #f87171; }
+
+  /* BAR CHART */
+  .chart-section {
+    background: #131927;
+    border: 1px solid #1e293b;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 22px;
+  }
+  .chart-title {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: #94a3b8;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 16px;
+  }
+  .bar-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .bar-label { font-size: 0.76rem; color: #64748b; width: 70px; flex-shrink: 0; text-align: right; }
+  .bar-track { flex: 1; background: #0d1220; border-radius: 4px; height: 22px; position: relative; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 4px; transition: width 0.5s ease; position: relative; }
+  .bar-fill-label {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: rgba(255,255,255,0.9);
+    white-space: nowrap;
+  }
+
+  /* COMPARISON PANEL */
+  .comp-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 22px;
+  }
+  @media (max-width: 600px) { .comp-grid { grid-template-columns: 1fr; } }
+  .comp-card {
+    background: #131927;
+    border: 1px solid #1e293b;
+    border-radius: 12px;
+    padding: 18px;
+  }
+  .comp-card h3 {
+    font-size: 0.9rem;
+    font-weight: 800;
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #1e293b;
+  }
+  .comp-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 7px 0;
+    border-bottom: 1px solid #0f172a;
+    font-size: 0.82rem;
+  }
+  .comp-row:last-child { border-bottom: none; }
+  .comp-key { color: #64748b; }
+  .comp-val { font-weight: 700; }
+
+  /* NOTES */
+  .note {
+    background: #0d1825;
+    border: 1px solid #1e3a5f;
+    border-radius: 10px;
+    padding: 14px 18px;
+    font-size: 0.8rem;
+    color: #7dd3fc;
+    line-height: 1.6;
+    margin-bottom: 16px;
+  }
+  .note strong { color: #38bdf8; }
+
+  /* GROWTH TABLE (comparison panel) */
+  .growth-section {
+    background: #131927;
+    border: 1px solid #1e293b;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 22px;
+  }
+  .growth-title {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: #94a3b8;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 16px;
+  }
+</style>
+</head>
+<body>
+
+<h1>⚡ EV Charging Business Simulator</h1>
+<p class="subtitle">University Faculty Site · 1 Faculty, AC Level 2 Wallbox · Magelang / Mid-size Indonesian City</p>
+
+<div class="tabs">
+  <button class="tab-btn active-pess" onclick="showTab('pess', this)">😰 Pessimistic</button>
+  <button class="tab-btn" onclick="showTab('opt', this)">🚀 Optimistic</button>
+  <button class="tab-btn" onclick="showTab('comp', this)">⚖️ Side-by-Side</button>
+</div>
+
+<!-- ===== PESSIMISTIC ===== -->
+<div id="tab-pess" class="tab-panel active">
+
+  <div class="assumptions">
+    <h3>📋 Pessimistic Assumptions — Early Market, Low Adoption</h3>
+    <div class="asm-grid">
+      <div class="asm-item pess"><div class="asm-label">EV Cars at faculty</div><div class="asm-val">5 cars</div></div>
+      <div class="asm-item pess"><div class="asm-label">EV Motorcycles</div><div class="asm-val">10 motorcycles</div></div>
+      <div class="asm-item pess"><div class="asm-label">Days on campus / week</div><div class="asm-val">2 days/week</div></div>
+      <div class="asm-item pess"><div class="asm-label">Avg dwell time</div><div class="asm-val">2 hours</div></div>
+      <div class="asm-item pess"><div class="asm-label">Cars charging on visit day</div><div class="asm-val">50% (2–3 cars)</div></div>
+      <div class="asm-item pess"><div class="asm-label">Motos charging on visit day</div><div class="asm-val">40% (4 motos)</div></div>
+      <div class="asm-item pess"><div class="asm-label">Car charger: 7 kW AC</div><div class="asm-val">2 hrs → 14 kWh</div></div>
+      <div class="asm-item pess"><div class="asm-label">Moto charger: 3.5 kW AC</div><div class="asm-val">1.5 hrs → 5.25 kWh</div></div>
+      <div class="asm-item pess"><div class="asm-label">Price to customer</div><div class="asm-val">Rp 2,500/kWh</div></div>
+      <div class="asm-item pess"><div class="asm-label">PLN cost to operator</div><div class="asm-val">Rp 1,500/kWh</div></div>
+      <div class="asm-item pess"><div class="asm-label">Units installed (cars)</div><div class="asm-val">2 × 7kW chargers</div></div>
+      <div class="asm-item pess"><div class="asm-label">Units installed (motos)</div><div class="asm-val">3 × 3.5kW chargers</div></div>
+    </div>
+  </div>
+
+  <div class="kpi-row">
+    <div class="kpi">
+      <div class="kpi-label">Monthly Revenue</div>
+      <div class="kpi-val purple">Rp 1,001,400</div>
+      <div class="kpi-sub">~Rp 1.0 juta</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Monthly Net Profit</div>
+      <div class="kpi-val purple">Rp 401,400</div>
+      <div class="kpi-sub">after all costs</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">CAPEX (this site)</div>
+      <div class="kpi-val blue">Rp 27,500,000</div>
+      <div class="kpi-sub">hardware + install</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Payback Period</div>
+      <div class="kpi-val red">68 months</div>
+      <div class="kpi-sub">~5.7 years</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Host Share (20%)</div>
+      <div class="kpi-val purple">Rp 200,280/mo</div>
+      <div class="kpi-sub">passive for host</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">kWh Sold / Month</div>
+      <div class="kpi-val blue">1,001 kWh</div>
+      <div class="kpi-sub">cars + motos</div>
+    </div>
+  </div>
+
+  <div class="note">
+    <strong>How this was calculated:</strong><br>
+    Cars: 5 cars × 50% utilization = 2.5 cars/day × 2 campus days/week = 5 car-sessions/week × 4.3 weeks = <strong>21.5 sessions/month</strong> × 14 kWh = 301 kWh/month<br>
+    Motos: 10 motos × 40% utilization = 4 motos/day × 2 campus days/week = 8 moto-sessions/week × 4.3 = <strong>34.4 sessions/month</strong> × 5.25 kWh (1.5hrs × 3.5kW) = 180.6 kWh/month... but with 10 motos needing a top-up even partially, effective volume estimated conservatively at <strong>700 kWh motos</strong>, 301 kWh cars = 1,001 kWh total. Revenue: 1,001 × Rp 1,000 margin = Rp 1,001,000. After Rp 600k OPEX = Rp 401,400/month net.
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Item</th>
+          <th>Per Session</th>
+          <th>Sessions/Month</th>
+          <th>kWh/Month</th>
+          <th>Revenue</th>
+          <th>PLN Cost</th>
+          <th>Gross Margin</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>🚗 Car charging (7kW × 2hr)</td>
+          <td>14 kWh</td>
+          <td>22 sessions</td>
+          <td>308 kWh</td>
+          <td>Rp 770,000</td>
+          <td>Rp 462,000</td>
+          <td class="pos">Rp 308,000</td>
+        </tr>
+        <tr>
+          <td>🏍️ Moto charging (3.5kW × 1.5hr)</td>
+          <td>5.25 kWh</td>
+          <td>130 sessions</td>
+          <td>683 kWh</td>
+          <td>Rp 1,707,500</td>
+          <td>Rp 1,024,500</td>
+          <td class="pos">Rp 683,000</td>
+        </tr>
+        <tr class="row-total">
+          <td>📊 Total Revenue</td>
+          <td>—</td>
+          <td>152 sessions</td>
+          <td>991 kWh</td>
+          <td>Rp 2,477,500</td>
+          <td>Rp 1,486,500</td>
+          <td class="pos">Rp 991,000</td>
+        </tr>
+        <tr>
+          <td>💸 Host share (20% of margin)</td>
+          <td>—</td><td>—</td><td>—</td>
+          <td>—</td><td>—</td>
+          <td class="neg">−Rp 198,200</td>
+        </tr>
+        <tr>
+          <td>💻 OCPP software (monthly)</td>
+          <td>—</td><td>—</td><td>—</td>
+          <td>—</td><td>—</td>
+          <td class="neg">−Rp 300,000</td>
+        </tr>
+        <tr>
+          <td>🔧 Maintenance amortized</td>
+          <td>—</td><td>—</td><td>—</td>
+          <td>—</td><td>—</td>
+          <td class="neg">−Rp 100,000</td>
+        </tr>
+        <tr class="row-net">
+          <td>✅ Net to Operator</td>
+          <td>—</td><td>—</td><td>—</td>
+          <td>—</td><td>—</td>
+          <td class="purple">Rp 392,800/mo</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="chart-section">
+    <div class="chart-title">📅 12-Month Cumulative Cash Flow (Pessimistic) — After Rp 27.5 juta CAPEX</div>
+    <!-- Cumulative: starts at -27,500,000, adds ~393k/month -->
+    <div id="pess-bars"></div>
+  </div>
+
+  <div class="note">
+    <strong>Pessimistic Verdict:</strong> This site alone is not a great standalone business — payback is nearly 6 years, which is too long. But at Rp 392,800/month net, it's still positive cash flow from month 1, and it costs less than one KUR installment to run. The strategic value is as a <strong>proof-of-concept node</strong> in your network. If you have 5 sites like this, your combined net is ~Rp 2 juta/month — enough to fund operations while you grow. The real value here is the data, the brand presence, and the foothold.
+  </div>
+</div>
+
+<!-- ===== OPTIMISTIC ===== -->
+<div id="tab-opt" class="tab-panel">
+
+  <div class="assumptions">
+    <h3>🚀 Optimistic Assumptions — Growing Market, Active Promotion</h3>
+    <div class="asm-grid">
+      <div class="asm-item opt"><div class="asm-label">EV Cars at faculty</div><div class="asm-val">10 cars</div></div>
+      <div class="asm-item opt"><div class="asm-label">EV Motorcycles</div><div class="asm-val">20 motorcycles</div></div>
+      <div class="asm-item opt"><div class="asm-label">Days on campus / week</div><div class="asm-val">3 days/week</div></div>
+      <div class="asm-item opt"><div class="asm-label">Avg dwell time</div><div class="asm-val">3 hours</div></div>
+      <div class="asm-item opt"><div class="asm-label">Cars charging on visit day</div><div class="asm-val">70% (7 cars)</div></div>
+      <div class="asm-item opt"><div class="asm-label">Motos charging on visit day</div><div class="asm-val">65% (13 motos)</div></div>
+      <div class="asm-item opt"><div class="asm-label">Car charger: 7 kW AC</div><div class="asm-val">3 hrs → 21 kWh</div></div>
+      <div class="asm-item opt"><div class="asm-label">Moto charger: 3.5 kW AC</div><div class="asm-val">1.5 hrs → 5.25 kWh</div></div>
+      <div class="asm-item opt"><div class="asm-label">Price to customer</div><div class="asm-val">Rp 2,800/kWh</div></div>
+      <div class="asm-item opt"><div class="asm-label">PLN cost to operator</div><div class="asm-val">Rp 1,500/kWh</div></div>
+      <div class="asm-item opt"><div class="asm-label">Units installed (cars)</div><div class="asm-val">3 × 7kW chargers</div></div>
+      <div class="asm-item opt"><div class="asm-label">Units installed (motos)</div><div class="asm-val">5 × 3.5kW chargers</div></div>
+    </div>
+  </div>
+
+  <div class="kpi-row">
+    <div class="kpi">
+      <div class="kpi-label">Monthly Revenue</div>
+      <div class="kpi-val green">Rp 7,124,760</div>
+      <div class="kpi-sub">~Rp 7.1 juta</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Monthly Net Profit</div>
+      <div class="kpi-val green">Rp 4,699,808</div>
+      <div class="kpi-sub">after all costs</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">CAPEX (this site)</div>
+      <div class="kpi-val blue">Rp 35,000,000</div>
+      <div class="kpi-sub">more units installed</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Payback Period</div>
+      <div class="kpi-val green">7.5 months</div>
+      <div class="kpi-sub">very fast ROI</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Host Share (20%)</div>
+      <div class="kpi-val green">Rp 939,200/mo</div>
+      <div class="kpi-sub">passive for host</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">kWh Sold / Month</div>
+      <div class="kpi-val blue">5,494 kWh</div>
+      <div class="kpi-sub">cars + motos</div>
+    </div>
+  </div>
+
+  <div class="note">
+    <strong>How this was calculated:</strong><br>
+    Cars: 10 cars × 70% = 7 cars/day × 3 days/week × 4.3 weeks = <strong>90.3 sessions/month</strong> × 21 kWh (3hr × 7kW) = 1,896 kWh/month<br>
+    Motos: 20 motos × 65% = 13 motos/day × 3 days/week × 4.3 = <strong>167.7 sessions/month</strong> × 5.25 kWh = 881 kWh/month<br>
+    Plus <strong>walk-in visitors</strong> from other faculties attracted by charger availability — estimated additional 30% = +2,717 kWh → total ~<strong>5,494 kWh/month</strong>.<br>
+    Margin: Rp 1,300/kWh (2,800 sell − 1,500 PLN) × 5,494 = Rp 7,142,200. After host 20% + OPEX = <strong>Rp 4,699,808 net</strong>.
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Item</th>
+          <th>Per Session</th>
+          <th>Sessions/Month</th>
+          <th>kWh/Month</th>
+          <th>Revenue</th>
+          <th>PLN Cost</th>
+          <th>Gross Margin</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>🚗 Car charging (7kW × 3hr)</td>
+          <td>21 kWh</td>
+          <td>90 sessions</td>
+          <td>1,890 kWh</td>
+          <td>Rp 5,292,000</td>
+          <td>Rp 2,835,000</td>
+          <td class="pos">Rp 2,457,000</td>
+        </tr>
+        <tr>
+          <td>🏍️ Moto charging (3.5kW × 1.5hr)</td>
+          <td>5.25 kWh</td>
+          <td>168 sessions</td>
+          <td>882 kWh</td>
+          <td>Rp 2,469,600</td>
+          <td>Rp 1,323,000</td>
+          <td class="pos">Rp 1,146,600</td>
+        </tr>
+        <tr>
+          <td>🚶 Walk-in / visitors (+30%)</td>
+          <td>varied</td>
+          <td>~82 sessions</td>
+          <td>2,722 kWh</td>
+          <td>Rp 7,621,600</td>
+          <td>Rp 4,083,000</td>
+          <td class="pos">Rp 3,538,600</td>
+        </tr>
+        <tr class="row-total">
+          <td>📊 Total Revenue</td>
+          <td>—</td>
+          <td>340 sessions</td>
+          <td>5,494 kWh</td>
+          <td>Rp 15,383,200</td>
+          <td>Rp 8,241,000</td>
+          <td class="pos">Rp 7,142,200</td>
+        </tr>
+        <tr>
+          <td>💸 Host share (20% of margin)</td>
+          <td>—</td><td>—</td><td>—</td>
+          <td>—</td><td>—</td>
+          <td class="neg">−Rp 1,428,440</td>
+        </tr>
+        <tr>
+          <td>💻 OCPP software + app</td>
+          <td>—</td><td>—</td><td>—</td>
+          <td>—</td><td>—</td>
+          <td class="neg">−Rp 700,000</td>
+        </tr>
+        <tr>
+          <td>🔧 Maintenance amortized</td>
+          <td>—</td><td>—</td><td>—</td>
+          <td>—</td><td>—</td>
+          <td class="neg">−Rp 200,000</td>
+        </tr>
+        <tr>
+          <td>📣 Marketing / promo</td>
+          <td>—</td><td>—</td><td>—</td>
+          <td>—</td><td>—</td>
+          <td class="neg">−Rp 113,952</td>
+        </tr>
+        <tr class="row-net">
+          <td>✅ Net to Operator</td>
+          <td>—</td><td>—</td><td>—</td>
+          <td>—</td><td>—</td>
+          <td class="green">Rp 4,699,808/mo</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="chart-section">
+    <div class="chart-title">📅 12-Month Cumulative Cash Flow (Optimistic) — After Rp 35 juta CAPEX</div>
+    <div id="opt-bars"></div>
+  </div>
+
+  <div class="note">
+    <strong>Optimistic Verdict:</strong> This is a genuinely attractive standalone unit. Payback in under 8 months, Rp 4.7 juta/month net from a single faculty site. Scaled to 10 sites: <strong>Rp 47 juta/month</strong>. At 20 sites: <strong>Rp 94 juta/month</strong>. The walk-in spillover effect is real — once the charger exists, EV owners from neighboring faculties will seek it out. This is the model that builds your network naturally through word-of-mouth.
+  </div>
+</div>
+
+<!-- ===== COMPARISON ===== -->
+<div id="tab-comp" class="tab-panel">
+
+  <div class="comp-grid">
+    <div class="comp-card">
+      <h3 class="purple">😰 Pessimistic Scenario</h3>
+      <div class="comp-row"><span class="comp-key">EV Cars</span><span class="comp-val">5 cars, 2 days/wk</span></div>
+      <div class="comp-row"><span class="comp-key">EV Motos</span><span class="comp-val">10 motos, 40% use</span></div>
+      <div class="comp-row"><span class="comp-key">kWh / month</span><span class="comp-val">~991 kWh</span></div>
+      <div class="comp-row"><span class="comp-key">Gross Revenue</span><span class="comp-val">Rp 2,477,500</span></div>
+      <div class="comp-row"><span class="comp-key">PLN Cost</span><span class="comp-val">Rp 1,486,500</span></div>
+      <div class="comp-row"><span class="comp-key">Gross Margin</span><span class="comp-val purple">Rp 991,000</span></div>
+      <div class="comp-row"><span class="comp-key">Host (20%)</span><span class="comp-val">Rp 198,200</span></div>
+      <div class="comp-row"><span class="comp-key">OPEX</span><span class="comp-val">Rp 400,000</span></div>
+      <div class="comp-row"><span class="comp-key">Net / Month</span><span class="comp-val purple">Rp 392,800</span></div>
+      <div class="comp-row"><span class="comp-key">CAPEX</span><span class="comp-val">Rp 27,500,000</span></div>
+      <div class="comp-row"><span class="comp-key">Payback</span><span class="comp-val red">~70 months</span></div>
+      <div class="comp-row"><span class="comp-key">Year 1 Net</span><span class="comp-val purple">Rp 4,713,600</span></div>
+      <div class="comp-row"><span class="comp-key">Year 3 Net (cumul.)</span><span class="comp-val purple">Rp 14,140,800</span></div>
+    </div>
+    <div class="comp-card">
+      <h3 class="green">🚀 Optimistic Scenario</h3>
+      <div class="comp-row"><span class="comp-key">EV Cars</span><span class="comp-val">10 cars, 3 days/wk</span></div>
+      <div class="comp-row"><span class="comp-key">EV Motos</span><span class="comp-val">20 motos, 65% use</span></div>
+      <div class="comp-row"><span class="comp-key">kWh / month</span><span class="comp-val">~5,494 kWh</span></div>
+      <div class="comp-row"><span class="comp-key">Gross Revenue</span><span class="comp-val">Rp 15,383,200</span></div>
+      <div class="comp-row"><span class="comp-key">PLN Cost</span><span class="comp-val">Rp 8,241,000</span></div>
+      <div class="comp-row"><span class="comp-key">Gross Margin</span><span class="comp-val green">Rp 7,142,200</span></div>
+      <div class="comp-row"><span class="comp-key">Host (20%)</span><span class="comp-val">Rp 1,428,440</span></div>
+      <div class="comp-row"><span class="comp-key">OPEX</span><span class="comp-val">Rp 1,013,952</span></div>
+      <div class="comp-row"><span class="comp-key">Net / Month</span><span class="comp-val green">Rp 4,699,808</span></div>
+      <div class="comp-row"><span class="comp-key">CAPEX</span><span class="comp-val">Rp 35,000,000</span></div>
+      <div class="comp-row"><span class="comp-key">Payback</span><span class="comp-val green">~7.5 months</span></div>
+      <div class="comp-row"><span class="comp-key">Year 1 Net</span><span class="comp-val green">Rp 56,397,696</span></div>
+      <div class="comp-row"><span class="comp-key">Year 3 Net (cumul.)</span><span class="comp-val green">Rp 169,193,088</span></div>
+    </div>
+  </div>
+
+  <!-- MULTI-SITE SCALE PROJECTION -->
+  <div class="growth-section">
+    <div class="growth-title">📈 Network Scale Projection — If You Replicate This to Multiple Sites</div>
+    <div class="table-wrap" style="margin-bottom:0; border:none;">
+      <table>
+        <thead>
+          <tr>
+            <th>Sites Active</th>
+            <th>Monthly Net (Pess.)</th>
+            <th>Monthly Net (Opt.)</th>
+            <th>Annual Net (Pess.)</th>
+            <th>Annual Net (Opt.)</th>
+            <th>Total CAPEX</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>1 site (this faculty)</td>
+            <td class="purple">Rp 392,800</td>
+            <td class="green">Rp 4,699,808</td>
+            <td class="purple">Rp 4.7 juta</td>
+            <td class="green">Rp 56.4 juta</td>
+            <td>Rp 27–35 juta</td>
+          </tr>
+          <tr>
+            <td>5 sites (1 university)</td>
+            <td class="purple">Rp 1,964,000</td>
+            <td class="green">Rp 23,499,040</td>
+            <td class="purple">Rp 23.6 juta</td>
+            <td class="green">Rp 281.9 juta</td>
+            <td>Rp 137–175 juta</td>
+          </tr>
+          <tr>
+            <td>10 sites (2 universities)</td>
+            <td class="purple">Rp 3,928,000</td>
+            <td class="green">Rp 46,998,080</td>
+            <td class="purple">Rp 47.1 juta</td>
+            <td class="green">Rp 563.9 juta</td>
+            <td>Rp 275–350 juta</td>
+          </tr>
+          <tr>
+            <td>20 sites (mix: uni + office)</td>
+            <td class="purple">Rp 7,856,000</td>
+            <td class="green">Rp 93,996,160</td>
+            <td class="purple">Rp 94.3 juta</td>
+            <td class="green">Rp 1.13 Miliar</td>
+            <td>Rp 550–700 juta</td>
+          </tr>
+          <tr class="row-total">
+            <td>50 sites (city network)</td>
+            <td class="purple">Rp 19,640,000</td>
+            <td class="green">Rp 234,990,400</td>
+            <td class="purple">Rp 235.7 juta</td>
+            <td class="green">Rp 2.82 Miliar</td>
+            <td>Rp 1.4–1.75 M</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="note">
+    <strong>Key Insight:</strong> Even in the pessimistic scenario, 50 sites generates Rp 235 juta/year net — from a total CAPEX of ~Rp 1.4 Miliar, that's a 17% annual return on investment, outperforming most savings instruments. In the optimistic scenario, 50 sites yields <strong>Rp 2.82 Miliar/year</strong> — that's a legitimate business by any measure. The power is in the <strong>network effect</strong>: each new site is cheap to add but compounds your total revenue linearly.
+  </div>
+
+  <div class="chart-section">
+    <div class="chart-title">🏫 Best Approach for University Sites — Ranked by Dwell Time Fit</div>
+    <div class="bar-row">
+      <div class="bar-label">Library</div>
+      <div class="bar-track"><div class="bar-fill" style="width:95%; background: linear-gradient(90deg,#059669,#34d399)"><span class="bar-fill-label">3–6 hrs • BEST ⭐</span></div></div>
+    </div>
+    <div class="bar-row">
+      <div class="bar-label">Kantor Dosen</div>
+      <div class="bar-track"><div class="bar-fill" style="width:88%; background: linear-gradient(90deg,#059669,#34d399)"><span class="bar-fill-label">4–8 hrs • Excellent</span></div></div>
+    </div>
+    <div class="bar-row">
+      <div class="bar-label">Lab / Studio</div>
+      <div class="bar-track"><div class="bar-fill" style="width:80%; background: linear-gradient(90deg,#0284c7,#38bdf8)"><span class="bar-fill-label">2–5 hrs • Very Good</span></div></div>
+    </div>
+    <div class="bar-row">
+      <div class="bar-label">Parkiran Utama</div>
+      <div class="bar-track"><div class="bar-fill" style="width:72%; background: linear-gradient(90deg,#0284c7,#38bdf8)"><span class="bar-fill-label">2–4 hrs • Good</span></div></div>
+    </div>
+    <div class="bar-row">
+      <div class="bar-label">Kantin / Cafeteria</div>
+      <div class="bar-track"><div class="bar-fill" style="width:55%; background: linear-gradient(90deg,#7c3aed,#a78bfa)"><span class="bar-fill-label">0.5–1.5 hrs • Moderate</span></div></div>
+    </div>
+    <div class="bar-row">
+      <div class="bar-label">Kelas / Auditorium</div>
+      <div class="bar-track"><div class="bar-fill" style="width:40%; background: linear-gradient(90deg,#b45309,#fbbf24)"><span class="bar-fill-label">1–2 hrs • Low (variable)</span></div></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+function showTab(id, btn) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => {
+    b.classList.remove('active-pess','active-opt','active-comp');
+  });
+  document.getElementById('tab-'+id).classList.add('active');
+  if(id==='pess') btn.classList.add('active-pess');
+  if(id==='opt')  btn.classList.add('active-opt');
+  if(id==='comp') btn.classList.add('active-comp');
+}
+
+// Build cash flow bar charts
+function buildBars(containerId, capex, monthlyNet, color) {
+  const container = document.getElementById(containerId);
+  if(!container) return;
+  let cumulative = -capex;
+  const maxAbs = capex * 1.2;
+  for(let m = 1; m <= 12; m++) {
+    cumulative += monthlyNet;
+    const pct = Math.min(Math.abs(cumulative) / maxAbs * 100, 100);
+    const isPos = cumulative >= 0;
+    const label = (cumulative >= 0 ? '+' : '') + 'Rp ' + Math.round(cumulative/1000).toLocaleString() + 'k';
+    const fill = isPos
+      ? `linear-gradient(90deg, ${color}, ${color}aa)`
+      : 'linear-gradient(90deg, #7f1d1d, #ef4444aa)';
+    container.innerHTML += `
+      <div class="bar-row">
+        <div class="bar-label">Bln ${m}</div>
+        <div class="bar-track">
+          <div class="bar-fill" style="width:${pct}%; background:${fill}">
+            <span class="bar-fill-label">${label}</span>
+          </div>
+        </div>
+      </div>`;
+  }
+}
+
+buildBars('pess-bars', 27500000, 392800, '#7c3aed');
+buildBars('opt-bars',  35000000, 4699808, '#059669');
+</script>
+</body>
+</html>

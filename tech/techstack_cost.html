@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Maya Charge — Tech Stack & Cost Analysis</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300&display=swap');
+:root{
+  --bg:#07090e;--s1:#0c0f18;--s2:#111622;--s3:#161e2e;
+  --border:#1a2236;--border2:#253047;
+  --terra:#C4562A;--terra2:#D9764A;--terra-pale:#F7DDD0;
+  --teal:#1A8C7A;--teal2:#24B89E;--lime:#5DBF6E;
+  --gold:#D4A24C;--blue:#3b82f6;--purple:#a855f7;--red:#ef4444;
+  --text:#e2e8f2;--muted:#64748b;--dim:#2d3d5a;
+  --mono:'JetBrains Mono',monospace;--sans:'DM Sans',sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);font-size:14px;line-height:1.65}
+
+/* HEADER */
+.hdr{background:linear-gradient(135deg,#07090e 0%,#0c1520 50%,#070d14 100%);border-bottom:1px solid var(--border);padding:52px 60px 44px;position:relative;overflow:hidden}
+.hdr::before{content:'';position:absolute;top:-80px;right:-80px;width:500px;height:500px;background:radial-gradient(circle,rgba(196,86,42,.1) 0%,transparent 65%);pointer-events:none}
+.hdr::after{content:'';position:absolute;bottom:-60px;left:25%;width:400px;height:300px;background:radial-gradient(circle,rgba(26,140,122,.07) 0%,transparent 65%);pointer-events:none}
+.hdr-eye{font-family:var(--mono);font-size:10px;color:var(--terra2);letter-spacing:.18em;text-transform:uppercase;margin-bottom:14px;display:flex;align-items:center;gap:10px}
+.hdr-eye::before{content:'';display:inline-block;width:28px;height:1.5px;background:var(--terra2)}
+.hdr h1{font-size:36px;font-weight:700;letter-spacing:-.02em;line-height:1.15;margin-bottom:10px}
+.hdr h1 em{font-style:normal;color:var(--teal2)}
+.hdr-sub{font-size:15px;color:var(--muted);max-width:580px;font-weight:300;margin-bottom:28px;line-height:1.7}
+.pills{display:flex;flex-wrap:wrap;gap:8px}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:5px 13px;border-radius:20px;font-family:var(--mono);font-size:10.5px;background:var(--s2);border:1px solid var(--border);color:var(--muted)}
+.pill .dot{width:6px;height:6px;border-radius:50%}
+
+/* BODY */
+.body{padding:40px 60px;max-width:1100px;margin:0 auto}
+
+/* SECTION */
+.sh{display:flex;align-items:center;gap:10px;margin-bottom:22px;margin-top:48px}
+.sh:first-child{margin-top:0}
+.sh-num{font-family:var(--mono);font-size:10px;color:var(--muted);background:var(--s2);border:1px solid var(--border);border-radius:4px;padding:2px 8px}
+.sh-title{font-size:18px;font-weight:700;letter-spacing:-.01em}
+.sh-line{flex:1;height:1px;background:var(--border)}
+
+/* STACK CARDS */
+.stack-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:28px}
+.sc{background:var(--s2);border:1px solid var(--border);border-radius:12px;overflow:hidden;transition:border-color .2s}
+.sc:hover{border-color:var(--border2)}
+.sc-hdr{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--border)}
+.sc-icon{width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.sc-info{flex:1}
+.sc-layer{font-family:var(--mono);font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em}
+.sc-name{font-size:13.5px;font-weight:700;color:var(--text);line-height:1.3}
+.tag{display:inline-block;font-family:var(--mono);font-size:9px;padding:2px 7px;border-radius:4px;font-weight:700;letter-spacing:.04em}
+.tag-u{background:rgba(249,115,22,.15);color:#f97316;border:1px solid rgba(249,115,22,.3)}
+.tag-k{background:rgba(100,116,139,.12);color:var(--muted);border:1px solid rgba(100,116,139,.25)}
+.tag-a{background:rgba(34,197,94,.12);color:var(--lime);border:1px solid rgba(34,197,94,.3)}
+.tag-n{background:rgba(26,140,122,.14);color:var(--teal2);border:1px solid rgba(26,140,122,.35)}
+.sc-body{padding:14px 18px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.chip{font-family:var(--mono);font-size:10.5px;padding:3px 10px;border-radius:5px;border:1px solid var(--border);background:var(--s3);color:var(--text)}
+.chip.p{background:rgba(26,140,122,.1);border-color:rgba(26,140,122,.3);color:var(--teal2)}
+.chip.s{background:rgba(196,86,42,.1);border-color:rgba(196,86,42,.3);color:var(--terra2)}
+.chip.g{background:rgba(34,197,94,.1);border-color:rgba(34,197,94,.3);color:var(--lime)}
+.rat{font-size:12px;color:var(--muted);line-height:1.65;border-top:1px solid var(--border);padding-top:10px}
+.rat strong{color:var(--text)}
+
+/* COST TABLE */
+.ctbl{width:100%;border-collapse:collapse;font-size:12.5px;margin-bottom:20px}
+.ctbl th{background:var(--s2);border:1px solid var(--border);padding:9px 14px;text-align:left;font-family:var(--mono);font-size:9.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;white-space:nowrap}
+.ctbl td{border:1px solid var(--border);padding:9px 14px;vertical-align:top}
+.ctbl tr:hover td{background:rgba(255,255,255,.015)}
+.ctbl td.layer{font-weight:700;color:var(--text)}
+.ctbl td.tool{font-family:var(--mono);font-size:11px;color:var(--teal2)}
+.ctbl td.cost{font-family:var(--mono);font-size:11px;font-weight:700;text-align:right}
+.ctbl td.note{font-size:11.5px;color:var(--muted)}
+.free{color:var(--lime)}
+.low{color:var(--gold)}
+.mid{color:var(--terra2)}
+
+/* TOTAL BOX */
+.total-box{background:var(--s2);border:1px solid var(--border2);border-radius:14px;padding:28px 32px;margin-bottom:28px;display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.tb-col{text-align:center}
+.tb-label{font-family:var(--mono);font-size:9.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;margin-bottom:8px}
+.tb-value{font-size:28px;font-weight:700;letter-spacing:-.02em;line-height:1}
+.tb-sub{font-size:11px;color:var(--muted);margin-top:5px}
+
+/* PHASE TABLE */
+.phase-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:28px}
+.phase-card{background:var(--s2);border:1px solid var(--border);border-radius:12px;padding:20px;position:relative;overflow:hidden}
+.phase-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px}
+.phase-1::before{background:var(--lime)}
+.phase-2::before{background:var(--gold)}
+.phase-3::before{background:var(--terra)}
+.phase-label{font-family:var(--mono);font-size:9px;text-transform:uppercase;letter-spacing:.12em;margin-bottom:6px}
+.phase-1 .phase-label{color:var(--lime)}
+.phase-2 .phase-label{color:var(--gold)}
+.phase-3 .phase-label{color:var(--terra2)}
+.phase-title{font-size:14px;font-weight:700;color:var(--text);margin-bottom:4px}
+.phase-period{font-family:var(--mono);font-size:10px;color:var(--muted);margin-bottom:14px}
+.phase-items{font-size:12px;color:var(--muted);line-height:1.9}
+.phase-items strong{color:var(--text)}
+.phase-total{margin-top:14px;padding-top:12px;border-top:1px solid var(--border);font-family:var(--mono);font-size:12px;font-weight:700}
+
+/* COST BREAKDOWN VISUAL */
+.cost-bars{display:flex;flex-direction:column;gap:8px;margin-bottom:28px}
+.cb-row{display:flex;align-items:center;gap:12px;font-size:12px}
+.cb-label{color:var(--muted);width:200px;flex-shrink:0}
+.cb-track{flex:1;background:var(--s2);border-radius:4px;height:22px;overflow:hidden;border:1px solid var(--border)}
+.cb-fill{height:100%;border-radius:4px;display:flex;align-items:center;padding-left:10px;font-family:var(--mono);font-size:10px;font-weight:700;color:rgba(255,255,255,.9);white-space:nowrap}
+.cb-cost{font-family:var(--mono);font-size:11px;font-weight:700;width:120px;text-align:right}
+
+/* MQTT COST BOX */
+.info-box{background:var(--s2);border:1px solid var(--border2);border-left:4px solid var(--teal);border-radius:10px;padding:18px 22px;margin-bottom:14px;font-size:13px;color:var(--muted);line-height:1.7}
+.info-box strong{color:var(--text)}
+.info-box.gold{border-left-color:var(--gold)}
+.info-box.terra{border-left-color:var(--terra)}
+.info-box.lime{border-left-color:var(--lime)}
+
+/* RESPONSIVE */
+@media(max-width:800px){.stack-grid,.phase-grid,.total-box{grid-template-columns:1fr}.body,.hdr{padding:24px}}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <div class="hdr-eye">Maya Charge Platform — Internal Reference</div>
+  <h1>Final Tech Stack &<br><em>Cost Analysis</em></h1>
+  <p class="hdr-sub">Consolidated from three rounds of discussion. All costs are monthly estimates in USD unless stated, converted to IDR at Rp 16,000/USD where applicable.</p>
+  <div class="pills">
+    <span class="pill"><span class="dot" style="background:var(--teal2)"></span>Flutter + Go</span>
+    <span class="pill"><span class="dot" style="background:var(--terra2)"></span>MQTT via EMQX</span>
+    <span class="pill"><span class="dot" style="background:var(--gold)"></span>Mapbox (OSM)</span>
+    <span class="pill"><span class="dot" style="background:var(--lime)"></span>Phase 1 ~$80–130/mo</span>
+    <span class="pill"><span class="dot" style="background:var(--blue)"></span>March 2026</span>
+  </div>
+</div>
+
+<div class="body">
+
+<!-- ══ STACK BY LAYER ══════════════════════════════════════ -->
+<div class="sh" style="margin-top:0"><span class="sh-num">01</span><h2 class="sh-title">Final Stack — Layer by Layer</h2><div class="sh-line"></div></div>
+
+<div class="stack-grid">
+
+  <div class="sc">
+    <div class="sc-hdr">
+      <div class="sc-icon" style="background:rgba(59,130,246,.15)">📱</div>
+      <div class="sc-info"><div class="sc-layer">Frontend — Mobile + Web</div><div class="sc-name">Flutter & Dart</div></div>
+      <span class="tag tag-u">UPGRADED</span>
+    </div>
+    <div class="sc-body">
+      <div class="chips">
+        <span class="chip p">Flutter 3.x</span><span class="chip p">Dart</span>
+        <span class="chip">Riverpod</span><span class="chip">go_router</span>
+        <span class="chip">flutter_map</span><span class="chip">Flutter Web</span>
+      </div>
+      <div class="rat">
+        <strong>Why:</strong> Single codebase covers iOS + Android + operator/host web dashboards. Compiles to native machine code — no JS bridge. Impeller GPU renderer maintains 60fps on mid-range Android (dominant device class in Indonesian tier-2 cities). <br><br>
+        <strong>Covers:</strong> Driver app, Operator dashboard, Host portal — all from one codebase and one team.
+      </div>
+    </div>
+  </div>
+
+  <div class="sc">
+    <div class="sc-hdr">
+      <div class="sc-icon" style="background:rgba(26,140,122,.15)">🖥</div>
+      <div class="sc-info"><div class="sc-layer">Backend / CSMS Core</div><div class="sc-name">Go (Golang)</div></div>
+      <span class="tag tag-u">UPGRADED</span>
+    </div>
+    <div class="sc-body">
+      <div class="chips">
+        <span class="chip p">Go 1.22+</span><span class="chip">goroutines</span>
+        <span class="chip">Eclipse Paho MQTT</span><span class="chip">chi router</span>
+        <span class="chip">BullMQ</span><span class="chip">WebSocket (gorilla)</span>
+      </div>
+      <div class="rat">
+        <strong>Most impactful upgrade.</strong> CSMS is a persistent WebSocket server keeping simultaneous connections from every charger 24/7. Goroutines handle 500+ connections trivially with ~2MB total RAM overhead. Statically typed — runtime crashes in billing logic caught at compile time. Superior to Node.js for this specific workload.
+      </div>
+    </div>
+  </div>
+
+  <div class="sc">
+    <div class="sc-hdr">
+      <div class="sc-icon" style="background:rgba(26,140,122,.15)">📡</div>
+      <div class="sc-info"><div class="sc-layer">Message Broker</div><div class="sc-name">EMQX Cloud (MQTT)</div></div>
+      <span class="tag tag-n">ADDED</span>
+    </div>
+    <div class="sc-body">
+      <div class="chips">
+        <span class="chip p">EMQX Serverless</span><span class="chip">MQTT 5.0</span>
+        <span class="chip">QoS 0/1/2</span><span class="chip">Last Will & Testament</span>
+        <span class="chip">WS→MQTT Gateway</span>
+      </div>
+      <div class="rat">
+        <strong>Indonesian WiFi reality:</strong> Chargers on campus/café WiFi or 4G SIMs drop connections. MQTT QoS 2 guarantees zero loss on billing events (StartTransaction/StopTransaction). LWT auto-broadcasts "charger offline." Pub/sub decoupling: CSMS, analytics, alerting all subscribe independently — add services without touching core code.
+      </div>
+    </div>
+  </div>
+
+  <div class="sc">
+    <div class="sc-hdr">
+      <div class="sc-icon" style="background:rgba(34,197,94,.15)">🗄</div>
+      <div class="sc-info"><div class="sc-layer">Data Layer</div><div class="sc-name">PostgreSQL + Redis Stack</div></div>
+      <span class="tag tag-a">ENHANCED</span>
+    </div>
+    <div class="sc-body">
+      <div class="chips">
+        <span class="chip p">PostgreSQL 16</span><span class="chip p">Redis Stack</span>
+        <span class="chip g">pgBouncer</span><span class="chip g">TimescaleDB</span>
+        <span class="chip">Row Level Security</span>
+      </div>
+      <div class="rat">
+        <strong>Redis Stack</strong> (upgraded from plain Redis) adds geospatial indexing — real-time charger availability queries on the map don't hit Postgres on every refresh for 1,000 concurrent drivers.<br><br>
+        <strong>pgBouncer</strong> prevents connection exhaustion under Go goroutine load.<br>
+        <strong>RLS</strong> enforced at DB layer — hosts cannot query each other's data even with an API bug.<br>
+        <strong>TimescaleDB</strong> for MeterValues time-series compression.
+      </div>
+    </div>
+  </div>
+
+  <div class="sc">
+    <div class="sc-hdr">
+      <div class="sc-icon" style="background:rgba(168,85,247,.15)">🔐</div>
+      <div class="sc-info"><div class="sc-layer">Auth & Security</div><div class="sc-name">Supabase Auth + TOTP</div></div>
+      <span class="tag tag-a">HARDENED</span>
+    </div>
+    <div class="sc-body">
+      <div class="chips">
+        <span class="chip p">Supabase Auth</span><span class="chip g">TOTP 2FA (enforced)</span>
+        <span class="chip">JWT + Refresh</span><span class="chip">WhatsApp OTP (Fonnte)</span>
+        <span class="chip">IP Whitelist (Admin)</span>
+      </div>
+      <div class="rat">
+        <strong>TOTP 2FA mandatory</strong> (not optional) for operator and admin accounts. Remote charger control + payout disbursement requires hardware-level 2FA — SMS OTP alone is insufficient.<br><br>
+        <strong>PostgreSQL RLS</strong> + Supabase's built-in multi-tenant policies give database-level data isolation between host locations.
+      </div>
+    </div>
+  </div>
+
+  <div class="sc">
+    <div class="sc-hdr">
+      <div class="sc-icon" style="background:rgba(212,162,76,.15)">🗺</div>
+      <div class="sc-info"><div class="sc-layer">Maps & Location</div><div class="sc-name">Mapbox (OpenStreetMap)</div></div>
+      <span class="tag tag-u">UPGRADED</span>
+    </div>
+    <div class="sc-body">
+      <div class="chips">
+        <span class="chip p">Mapbox GL</span><span class="chip p">mapbox_maps_flutter</span>
+        <span class="chip">Geocoding API</span><span class="chip">Directions API</span>
+        <span class="chip s">OSM data layer</span>
+      </div>
+      <div class="rat">
+        <strong>Replaced Google Maps.</strong> Built on OpenStreetMap data — open-source ethos, no vendor lock-in. <strong>Free tier:</strong> 25,000 MAUs/month for mobile, 50,000 map loads/month for web, 100,000 geocoding requests. Covers entire Phase 1 at $0.<br><br>
+        <strong>Full brand customization:</strong> map tiles can be styled in Maya terracotta palette via Mapbox Studio. Google Maps styling costs extra and is limited.
+      </div>
+    </div>
+  </div>
+
+  <div class="sc">
+    <div class="sc-hdr">
+      <div class="sc-icon" style="background:rgba(245,158,11,.15)">💳</div>
+      <div class="sc-info"><div class="sc-layer">Payments & Disbursement</div><div class="sc-name">Midtrans + Xendit</div></div>
+      <span class="tag tag-k">KEPT</span>
+    </div>
+    <div class="sc-body">
+      <div class="chips">
+        <span class="chip p">Midtrans</span><span class="chip p">Xendit</span>
+        <span class="chip">QRIS</span><span class="chip">Virtual Account</span>
+        <span class="chip">GoPay / OVO / Dana</span>
+        <span class="chip">Xendit Disbursement</span><span class="chip">Recurring Billing</span>
+      </div>
+      <div class="rat">
+        <strong>Midtrans:</strong> QRIS + VA + e-wallets for driver sessions and wallet top-up. Fee: Rp 1.500–4.000/transaksi (flat) for VA; 0.7–2% for e-wallet.<br>
+        <strong>Xendit:</strong> Subscription recurring billing + host monthly payout disbursement to 140+ Indonesian banks. Fee: 1.5% + Rp 5.000 flat per disbursement.<br>
+        <strong>No monthly platform fee</strong> — both charge per successful transaction only.
+      </div>
+    </div>
+  </div>
+
+  <div class="sc">
+    <div class="sc-hdr">
+      <div class="sc-icon" style="background:rgba(239,68,68,.15)">☁️</div>
+      <div class="sc-info"><div class="sc-layer">Infrastructure & Hosting</div><div class="sc-name">Fly.io (Singapore)</div></div>
+      <span class="tag tag-u">UPGRADED</span>
+    </div>
+    <div class="sc-body">
+      <div class="chips">
+        <span class="chip p">Fly.io (sin region)</span><span class="chip">Docker</span>
+        <span class="chip">Cloudflare</span><span class="chip">AWS S3</span>
+        <span class="chip">Sentry</span><span class="chip">GitHub Actions</span>
+      </div>
+      <div class="rat">
+        <strong>Replaced Railway/Render.</strong> Built for persistent long-running WebSocket servers — exactly what CSMS is. Railway can kill idle long-lived connections which is fatal for a 24/7 charger management system.<br><br>
+        <strong>Singapore region</strong> = lowest latency to Indonesia (~20ms vs ~120ms for US-based hosts).<br>
+        <strong>Cloudflare</strong> free tier for CDN + DDoS protection on all public APIs.
+      </div>
+    </div>
+  </div>
+
+  <div class="sc">
+    <div class="sc-hdr">
+      <div class="sc-icon" style="background:rgba(168,85,247,.15)">🔔</div>
+      <div class="sc-info"><div class="sc-layer">Notifications</div><div class="sc-name">Firebase FCM + WhatsApp</div></div>
+      <span class="tag tag-k">KEPT</span>
+    </div>
+    <div class="sc-body">
+      <div class="chips">
+        <span class="chip p">Firebase FCM</span><span class="chip">WhatsApp Business (Fonnte)</span>
+        <span class="chip">Resend (Email)</span>
+      </div>
+      <div class="rat">
+        <strong>FCM:</strong> Push notifications — charge complete, low balance, renewal reminders. Free up to 1M messages/day.<br>
+        <strong>WhatsApp via Fonnte:</strong> Session receipts, OTP, monthly statements to host. ~Rp 35–50/message. Preferred channel for Indonesian users — highest open rate by far.<br>
+        <strong>Resend:</strong> Transactional email for operator/host statements. Free tier: 3,000 emails/month.
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ══ COST BREAKDOWN ══════════════════════════════════════ -->
+<div class="sh"><span class="sh-num">02</span><h2 class="sh-title">Monthly Cost Breakdown — By Phase</h2><div class="sh-line"></div></div>
+
+<div class="info-box lime">
+  <strong>Reading this section:</strong> All costs are monthly. Exchange rate: Rp 16,000/USD. Payment gateway fees (Midtrans/Xendit) are <em>variable</em> — charged per transaction, not as a fixed monthly fee — so they scale with revenue, not against it. They are shown separately in the revenue section below.
+</div>
+
+<!-- Full cost table -->
+<table class="ctbl">
+  <thead>
+    <tr><th>Layer</th><th>Service / Tool</th><th>Phase 1 (1–10 sites)</th><th>Phase 2 (10–30 sites)</th><th>Phase 3 (50+ sites)</th><th>Notes</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td class="layer">Mobile App</td>
+      <td class="tool">Flutter (open source)</td>
+      <td class="cost free">$0</td><td class="cost free">$0</td><td class="cost free">$0</td>
+      <td class="note">Framework is free. Cost is developer time only.</td>
+    </tr>
+    <tr>
+      <td class="layer">Backend / CSMS</td>
+      <td class="tool">Go on Fly.io (sin) — 1×performance-1x 2GB</td>
+      <td class="cost low">~$31</td><td class="cost low">~$62</td><td class="cost mid">~$124</td>
+      <td class="note">$31/mo per performance-1x instance. Scale to 2 at Phase 2 for HA. Singapore region.</td>
+    </tr>
+    <tr>
+      <td class="layer">MQTT Broker</td>
+      <td class="tool">EMQX Cloud Serverless</td>
+      <td class="cost free">$0</td><td class="cost free">$0–5</td><td class="cost low">~$10–20</td>
+      <td class="note">Free: 1M session-min + 1GB traffic/month. At 100 chargers × 60s heartbeat = 4.3M session-min — paid tier ~$2/M session-min overage.</td>
+    </tr>
+    <tr>
+      <td class="layer">Database</td>
+      <td class="tool">Supabase Pro (PostgreSQL + pgBouncer + TimescaleDB)</td>
+      <td class="cost low">$25</td><td class="cost low">$25</td><td class="cost mid">$50–75</td>
+      <td class="note">Pro: $25/mo includes 8GB DB, 100K MAUs, 100GB storage. Upgrade compute add-on (~$50) when session volume grows. TimescaleDB is a Postgres extension — no extra cost.</td>
+    </tr>
+    <tr>
+      <td class="layer">Cache</td>
+      <td class="tool">Redis Stack on Fly.io (shared-cpu-1x 1GB)</td>
+      <td class="cost free">~$5.70</td><td class="cost free">~$5.70</td><td class="cost low">~$11.40</td>
+      <td class="note">Fly.io shared-cpu-1x 1GB = $5.70/mo. Redis Stack extension adds geospatial + search capability at no extra cost.</td>
+    </tr>
+    <tr>
+      <td class="layer">Auth</td>
+      <td class="tool">Supabase Auth (included in Pro)</td>
+      <td class="cost free">$0</td><td class="cost free">$0</td><td class="cost free">$0</td>
+      <td class="note">Included in Supabase Pro. TOTP 2FA built-in. Up to 100K MAUs free within Pro plan.</td>
+    </tr>
+    <tr>
+      <td class="layer">Maps</td>
+      <td class="tool">Mapbox (OpenStreetMap)</td>
+      <td class="cost free">$0</td><td class="cost free">$0</td><td class="cost low">~$20–50</td>
+      <td class="note">Free: 25K MAUs/mo mobile + 50K map loads/mo web + 100K geocoding/mo. Phase 1–2 easily within free tier. Phase 3 (1,000+ MAUs) hits paid at $4/1K MAUs.</td>
+    </tr>
+    <tr>
+      <td class="layer">Notifications (Push)</td>
+      <td class="tool">Firebase FCM</td>
+      <td class="cost free">$0</td><td class="cost free">$0</td><td class="cost free">$0</td>
+      <td class="note">Free up to 1M messages/day. Well beyond Phase 3 volume.</td>
+    </tr>
+    <tr>
+      <td class="layer">Notifications (WA)</td>
+      <td class="tool">WhatsApp via Fonnte</td>
+      <td class="cost low">~Rp 50K</td><td class="cost low">~Rp 150K</td><td class="cost mid">~Rp 500K</td>
+      <td class="note">~Rp 35–50/message. Phase 1: ~1,000 msgs/mo (receipts + OTP). Phase 3: ~10K msgs/mo. Charged in IDR.</td>
+    </tr>
+    <tr>
+      <td class="layer">Email</td>
+      <td class="tool">Resend</td>
+      <td class="cost free">$0</td><td class="cost low">~$20</td><td class="cost low">~$20</td>
+      <td class="note">Free: 3,000 emails/mo. Phase 2+ (operator monthly reports, host statements): Pro $20/mo = 50K emails.</td>
+    </tr>
+    <tr>
+      <td class="layer">CDN + Security</td>
+      <td class="tool">Cloudflare (Free plan)</td>
+      <td class="cost free">$0</td><td class="cost free">$0</td><td class="cost free">$0</td>
+      <td class="note">Free plan covers CDN, DDoS, WAF basics. Upgrade to Pro ($20/mo) only if under persistent attack.</td>
+    </tr>
+    <tr>
+      <td class="layer">File Storage</td>
+      <td class="tool">Supabase Storage (included) or AWS S3</td>
+      <td class="cost free">$0</td><td class="cost free">~$2</td><td class="cost low">~$5</td>
+      <td class="note">Supabase Pro includes 100GB storage. S3 at ~$0.023/GB if overflow. Mainly for charger photos, host contracts, PDF statements.</td>
+    </tr>
+    <tr>
+      <td class="layer">Error Monitoring</td>
+      <td class="tool">Sentry</td>
+      <td class="cost free">$0</td><td class="cost free">$0</td><td class="cost free">$0</td>
+      <td class="note">Developer plan: free forever with 5K errors/mo. Sufficient for Phase 1–2.</td>
+    </tr>
+    <tr>
+      <td class="layer">CI/CD</td>
+      <td class="tool">GitHub Actions</td>
+      <td class="cost free">$0</td><td class="cost free">$0</td><td class="cost free">$0</td>
+      <td class="note">2,000 free minutes/month on public/private repos. Sufficient for small team.</td>
+    </tr>
+    <tr style="background:rgba(26,140,122,.04)">
+      <td class="layer" style="color:var(--teal2)">TOTAL (infra only)</td>
+      <td class="tool" style="color:var(--teal2)">— all services combined —</td>
+      <td class="cost" style="color:var(--lime)">~$62–67/mo<br><span style="font-size:10px;color:var(--muted)">~Rp 1,0–1,07 juta</span></td>
+      <td class="cost" style="color:var(--gold)">~$115–120/mo<br><span style="font-size:10px;color:var(--muted)">~Rp 1,84–1,92 juta</span></td>
+      <td class="cost" style="color:var(--terra2)">~$225–275/mo<br><span style="font-size:10px;color:var(--muted)">~Rp 3,6–4,4 juta</span></td>
+      <td class="note">Excludes payment gateway % fees (variable, tied to revenue). Excludes developer salaries.</td>
+    </tr>
+  </tbody>
+</table>
+
+<!-- Total KPI boxes -->
+<div class="total-box">
+  <div class="tb-col">
+    <div class="tb-label">Phase 1 Monthly Infra</div>
+    <div class="tb-value" style="color:var(--lime)">~$67</div>
+    <div class="tb-sub">≈ Rp 1,07 juta / bulan<br>1–10 charger sites</div>
+  </div>
+  <div class="tb-col">
+    <div class="tb-label">Phase 2 Monthly Infra</div>
+    <div class="tb-value" style="color:var(--gold)">~$120</div>
+    <div class="tb-sub">≈ Rp 1,92 juta / bulan<br>10–30 charger sites</div>
+  </div>
+  <div class="tb-col">
+    <div class="tb-label">Phase 3 Monthly Infra</div>
+    <div class="tb-value" style="color:var(--terra2)">~$260</div>
+    <div class="tb-sub">≈ Rp 4,16 juta / bulan<br>50+ charger sites</div>
+  </div>
+</div>
+
+<!-- Visual cost bars -->
+<div class="sh"><span class="sh-num">03</span><h2 class="sh-title">Cost Distribution — Phase 1</h2><div class="sh-line"></div></div>
+
+<div class="cost-bars">
+  <div class="cb-row"><span class="cb-label">Go CSMS (Fly.io)</span><div class="cb-track"><div class="cb-fill" style="width:48%;background:var(--teal)">$31 / mo</div></div><span class="cb-cost" style="color:var(--teal2)">$31</span></div>
+  <div class="cb-row"><span class="cb-label">Supabase Pro (DB + Auth)</span><div class="cb-track"><div class="cb-fill" style="width:38%;background:var(--blue)">$25 / mo</div></div><span class="cb-cost" style="color:var(--blue)">$25</span></div>
+  <div class="cb-row"><span class="cb-label">Redis Stack (Fly.io)</span><div class="cb-track"><div class="cb-fill" style="width:9%;background:var(--gold)">$5.7</div></div><span class="cb-cost" style="color:var(--gold)">$5.70</span></div>
+  <div class="cb-row"><span class="cb-label">WhatsApp (Fonnte)</span><div class="cb-track"><div class="cb-fill" style="width:5%;background:var(--terra)">~$3</div></div><span class="cb-cost" style="color:var(--terra2)">~$3</span></div>
+  <div class="cb-row"><span class="cb-label">EMQX, Mapbox, FCM, Sentry, CF</span><div class="cb-track"><div class="cb-fill" style="width:3%;background:var(--lime)">$0</div></div><span class="cb-cost" style="color:var(--lime)">$0</span></div>
+</div>
+
+<div class="info-box lime">
+  <strong>The infrastructure cost is remarkably low for a multi-sided platform.</strong> At Phase 1, Rp 1,07 juta/month for the entire cloud infrastructure — less than one charger's monthly host share payout. The business is self-funding from an infrastructure cost perspective from the very first month of operations at any reasonable utilization.
+</div>
+
+<!-- ══ PAYMENT GATEWAY FEES ══════════════════════════════════════ -->
+<div class="sh"><span class="sh-num">04</span><h2 class="sh-title">Payment Gateway Fees — Variable Cost</h2><div class="sh-line"></div></div>
+
+<div class="info-box gold">
+  <strong>Important distinction:</strong> Payment gateway fees are NOT fixed monthly costs — they are a percentage of successful transactions. They are a cost of revenue, not a cost of operations. As revenue grows, fees grow proportionally, but so does your gross margin base. The right way to think about them is as a reduction in gross margin, not an operational expense.
+</div>
+
+<table class="ctbl">
+  <thead>
+    <tr><th>Payment Method</th><th>Provider</th><th>Fee per Transaction</th><th>Applied To</th><th>Example: Rp 12.500 session</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td class="layer">QRIS</td><td class="tool">Midtrans</td>
+      <td class="cost">0.7% MDR</td>
+      <td class="note">Per session payment</td>
+      <td class="cost low">Rp 87.5</td>
+    </tr>
+    <tr>
+      <td class="layer">Virtual Account</td><td class="tool">Midtrans</td>
+      <td class="cost">Rp 4.000 flat</td>
+      <td class="note">Wallet top-up only</td>
+      <td class="cost low">Rp 4.000 (on top-up)</td>
+    </tr>
+    <tr>
+      <td class="layer">GoPay / OVO</td><td class="tool">Midtrans</td>
+      <td class="cost">2–2.73% MDR</td>
+      <td class="note">Per session payment</td>
+      <td class="cost low">Rp 250–340</td>
+    </tr>
+    <tr>
+      <td class="layer">Dana</td><td class="tool">Midtrans</td>
+      <td class="cost">1.5% (PIN) / 3% (no PIN)</td>
+      <td class="note">Per session payment</td>
+      <td class="cost low">Rp 187–375</td>
+    </tr>
+    <tr>
+      <td class="layer">Subscription billing</td><td class="tool">Xendit Recurring</td>
+      <td class="cost">1.5% per cycle</td>
+      <td class="note">Monthly auto-debit Rp 350K</td>
+      <td class="cost low">Rp 5.250 / subscriber</td>
+    </tr>
+    <tr>
+      <td class="layer">Host payout disbursement</td><td class="tool">Xendit Disbursement</td>
+      <td class="cost">Rp 5.000 flat per transfer</td>
+      <td class="note">Monthly per host location</td>
+      <td class="cost low">Rp 5.000 / host / month</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="info-box">
+  <strong>Net effect on unit economics:</strong> For a typical Rp 12.500 charging session paid via QRIS, the gateway fee is just Rp 87.5 (~0.7%). Your net margin after electricity + gateway fee remains ~Rp 1.000+/session. For subscribers (Rp 350K/month), the Xendit fee is Rp 5.250 — leaving Rp 344.750 of subscription revenue with zero per-session payment overhead.
+</div>
+
+<!-- ══ PHASE BREAKDOWN ══════════════════════════════════════ -->
+<div class="sh"><span class="sh-num">05</span><h2 class="sh-title">Cost Evolution by Phase</h2><div class="sh-line"></div></div>
+
+<div class="phase-grid">
+  <div class="phase-card phase-1">
+    <div class="phase-label">Phase 1 · MVP</div>
+    <div class="phase-title">Foundation</div>
+    <div class="phase-period">Month 1–6 · 1–10 sites</div>
+    <div class="phase-items">
+      <strong>Fly.io CSMS (1 instance)</strong>: $31<br>
+      <strong>Supabase Pro</strong>: $25<br>
+      <strong>Redis (Fly.io)</strong>: $5.70<br>
+      <strong>WhatsApp (Fonnte)</strong>: ~$3<br>
+      <strong>EMQX, Mapbox, FCM</strong>: $0<br>
+      <strong>Everything else</strong>: $0
+    </div>
+    <div class="phase-total" style="color:var(--lime)">Total: ~$65/mo ≈ Rp 1,04 juta</div>
+  </div>
+  <div class="phase-card phase-2">
+    <div class="phase-label">Phase 2 · Growth</div>
+    <div class="phase-title">Scale</div>
+    <div class="phase-period">Month 7–18 · 10–30 sites</div>
+    <div class="phase-items">
+      <strong>Fly.io CSMS (2× HA)</strong>: $62<br>
+      <strong>Supabase Pro</strong>: $25<br>
+      <strong>Redis (Fly.io)</strong>: $5.70<br>
+      <strong>EMQX Serverless (overage)</strong>: ~$5<br>
+      <strong>Resend email (Pro)</strong>: $20<br>
+      <strong>WhatsApp</strong>: ~$9<br>
+      <strong>Mapbox</strong>: $0 (still in free tier)
+    </div>
+    <div class="phase-total" style="color:var(--gold)">Total: ~$127/mo ≈ Rp 2,03 juta</div>
+  </div>
+  <div class="phase-card phase-3">
+    <div class="phase-label">Phase 3 · Platform</div>
+    <div class="phase-title">Network</div>
+    <div class="phase-period">Month 18+ · 50+ sites</div>
+    <div class="phase-items">
+      <strong>Fly.io CSMS (2–3× + workers)</strong>: $93–124<br>
+      <strong>Supabase Pro + compute add-on</strong>: $75<br>
+      <strong>Redis (Fly.io, larger)</strong>: $11.40<br>
+      <strong>EMQX Serverless</strong>: ~$20<br>
+      <strong>Mapbox (paid tier)</strong>: ~$30<br>
+      <strong>Resend + WhatsApp</strong>: ~$40<br>
+      <strong>S3 storage, misc</strong>: ~$10
+    </div>
+    <div class="phase-total" style="color:var(--terra2)">Total: ~$280/mo ≈ Rp 4,5 juta</div>
+  </div>
+</div>
+
+<!-- ══ BUILD COST ══════════════════════════════════════ -->
+<div class="sh"><span class="sh-num">06</span><h2 class="sh-title">One-Time Development Cost (CAPEX)</h2><div class="sh-line"></div></div>
+
+<table class="ctbl">
+  <thead>
+    <tr><th>Component</th><th>Complexity</th><th>Est. Duration</th><th>Est. Cost (Indonesian freelance/agency)</th></tr>
+  </thead>
+  <tbody>
+    <tr><td class="layer">Go CSMS + API backend</td><td class="note">High — OCPP + MQTT + billing logic</td><td class="note">6–8 weeks</td><td class="cost low">Rp 40–80 juta</td></tr>
+    <tr><td class="layer">Flutter Driver App (iOS + Android)</td><td class="note">Medium-High — map, QR, payments, session</td><td class="note">8–10 weeks</td><td class="cost low">Rp 40–70 juta</td></tr>
+    <tr><td class="layer">Flutter Operator Dashboard (Web)</td><td class="note">Medium — analytics, OCPP controls</td><td class="note">4–5 weeks</td><td class="cost low">Rp 20–35 juta</td></tr>
+    <tr><td class="layer">Flutter Host Portal (Web)</td><td class="note">Low — read-only dashboard, statements</td><td class="note">2–3 weeks</td><td class="cost low">Rp 10–18 juta</td></tr>
+    <tr><td class="layer">Admin Back-Office (Web)</td><td class="note">Medium — user mgmt, reconciliation</td><td class="note">3–4 weeks</td><td class="cost low">Rp 15–25 juta</td></tr>
+    <tr><td class="layer">EMQX + OCPP integration & testing</td><td class="note">High — protocol bridging</td><td class="note">3–4 weeks</td><td class="cost low">Rp 15–25 juta</td></tr>
+    <tr><td class="layer">QA, UAT, App Store submission</td><td class="note">—</td><td class="note">3–4 weeks</td><td class="cost low">Rp 10–15 juta</td></tr>
+    <tr style="background:rgba(26,140,122,.04)">
+      <td class="layer" style="color:var(--teal2)">TOTAL MVP Development</td>
+      <td class="note">3-person team (1 backend Go, 1 Flutter, 1 full-stack)</td>
+      <td class="note" style="color:var(--teal2);font-weight:700">~4–5 months</td>
+      <td class="cost" style="color:var(--lime);font-size:13px">Rp 150–268 juta</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="info-box terra">
+  <strong>Cost reality check:</strong> The total technology investment for a fully functional Maya Charge MVP is Rp 150–270 juta in development + ~Rp 1 juta/month in infrastructure. Compare this to a single DC fast charger hardware unit costing Rp 500–2.000 juta. The software platform that manages an entire 50-site charging network costs less than one fast charger. This is why the software-first, AC wallbox hardware approach is so capital-efficient.
+</div>
+
+<!-- FOOTER -->
+<div style="margin-top:48px;padding-top:20px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
+  <div style="font-family:var(--mono);font-size:10px;color:var(--dim)">Maya Charge · Tech Stack & Cost Analysis v1.0 · March 2026 · Internal Use</div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <span class="pill" style="color:var(--lime)"><span class="dot" style="background:var(--lime)"></span>$0 free tiers</span>
+    <span class="pill" style="color:var(--gold)"><span class="dot" style="background:var(--gold)"></span>Low variable</span>
+    <span class="pill" style="color:var(--terra2)"><span class="dot" style="background:var(--terra2)"></span>Scale cost</span>
+  </div>
+</div>
+
+</div>
+</body>
+</html>

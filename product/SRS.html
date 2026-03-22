@@ -1,0 +1,1447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SRS — EV Charging Platform</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Sora:wght@300;400;600;700;800&display=swap');
+
+:root {
+  --bg:       #07090f;
+  --surface:  #0e1117;
+  --card:     #131820;
+  --border:   #1e2535;
+  --border2:  #2a3448;
+  --blue:     #2d7bf4;
+  --lblue:    #1a3a6e;
+  --teal:     #0cc8aa;
+  --gold:     #f5a623;
+  --red:      #e5484d;
+  --green:    #30a46c;
+  --purple:   #8b5cf6;
+  --text:     #e8edf5;
+  --muted:    #6b7a99;
+  --dim:      #3d4d68;
+  --mono:     'IBM Plex Mono', monospace;
+  --sans:     'Sora', sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 14px;
+  line-height: 1.7;
+  min-height: 100vh;
+}
+
+/* ── LAYOUT ───────────────────────────────── */
+.layout { display: flex; min-height: 100vh; }
+
+/* Sidebar */
+.sidebar {
+  width: 260px;
+  flex-shrink: 0;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+  padding: 0 0 32px;
+}
+.sidebar-logo {
+  padding: 20px 20px 16px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 8px;
+}
+.sidebar-logo .label {
+  font-family: var(--mono);
+  font-size: 9px;
+  color: var(--muted);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+.sidebar-logo .title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--teal);
+  line-height: 1.3;
+}
+.sidebar-logo .version {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--muted);
+  margin-top: 4px;
+}
+.nav-group { margin-bottom: 2px; }
+.nav-group-label {
+  font-family: var(--mono);
+  font-size: 9.5px;
+  color: var(--dim);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 12px 20px 4px;
+}
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 20px;
+  font-size: 12.5px;
+  color: var(--muted);
+  text-decoration: none;
+  cursor: pointer;
+  transition: all 0.15s;
+  border-left: 2px solid transparent;
+}
+.nav-item:hover { color: var(--text); background: rgba(255,255,255,0.03); }
+.nav-item.active { color: var(--teal); border-left-color: var(--teal); background: rgba(12,200,170,0.06); }
+.nav-dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--border2);
+  flex-shrink: 0;
+}
+.nav-item.active .nav-dot { background: var(--teal); }
+
+/* Main content */
+.main { flex: 1; overflow-x: hidden; }
+
+/* ── HERO ─────────────────────────────────── */
+.hero {
+  background: linear-gradient(135deg, #07090f 0%, #0c1220 50%, #071018 100%);
+  border-bottom: 1px solid var(--border);
+  padding: 56px 56px 48px;
+  position: relative;
+  overflow: hidden;
+}
+.hero::before {
+  content: '';
+  position: absolute;
+  top: -80px; right: -80px;
+  width: 400px; height: 400px;
+  background: radial-gradient(circle, rgba(45,123,244,0.12) 0%, transparent 70%);
+  pointer-events: none;
+}
+.hero::after {
+  content: '';
+  position: absolute;
+  bottom: -60px; left: 30%;
+  width: 300px; height: 300px;
+  background: radial-gradient(circle, rgba(12,200,170,0.08) 0%, transparent 70%);
+  pointer-events: none;
+}
+.hero-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(45,123,244,0.12);
+  border: 1px solid rgba(45,123,244,0.3);
+  border-radius: 20px;
+  padding: 4px 12px;
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--blue);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 20px;
+}
+.hero-tag::before { content: '⚡'; }
+.hero h1 {
+  font-size: 36px;
+  font-weight: 800;
+  line-height: 1.15;
+  color: var(--text);
+  margin-bottom: 8px;
+  letter-spacing: -0.02em;
+}
+.hero h1 span { color: var(--teal); }
+.hero-sub {
+  font-size: 15px;
+  color: var(--muted);
+  max-width: 620px;
+  margin-bottom: 28px;
+}
+.hero-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.meta-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 5px 12px;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--muted);
+}
+.meta-chip .dot {
+  width: 7px; height: 7px;
+  border-radius: 50%;
+}
+
+/* ── CONTENT WRAPPER ─────────────────────── */
+.content { padding: 40px 56px; max-width: 1000px; }
+
+/* ── SECTION ─────────────────────────────── */
+.section { margin-bottom: 52px; }
+.section-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+}
+.section-num {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--muted);
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 2px 8px;
+}
+.section-title {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--text);
+  letter-spacing: -0.01em;
+}
+.section-desc {
+  font-size: 13.5px;
+  color: var(--muted);
+  max-width: 700px;
+  margin-bottom: 20px;
+  line-height: 1.65;
+}
+
+/* ── CARDS ───────────────────────────────── */
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 14px;
+  margin-bottom: 20px;
+}
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 18px;
+  transition: border-color 0.2s;
+}
+.card:hover { border-color: var(--border2); }
+.card-accent { border-top: 3px solid; }
+.card.blue  { border-top-color: var(--blue); }
+.card.teal  { border-top-color: var(--teal); }
+.card.gold  { border-top-color: var(--gold); }
+.card.green { border-top-color: var(--green); }
+.card.purple{ border-top-color: var(--purple); }
+.card.red   { border-top-color: var(--red); }
+
+.card-icon {
+  font-size: 22px;
+  margin-bottom: 10px;
+}
+.card-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 6px;
+}
+.card-body {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+/* ── USER ROLE BLOCKS ────────────────────── */
+.role-block {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  margin-bottom: 20px;
+  overflow: hidden;
+}
+.role-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+  user-select: none;
+}
+.role-header:hover { background: rgba(255,255,255,0.02); }
+.role-icon {
+  width: 38px; height: 38px;
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px;
+  flex-shrink: 0;
+}
+.role-info { flex: 1; }
+.role-name {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text);
+}
+.role-desc {
+  font-size: 11.5px;
+  color: var(--muted);
+  margin-top: 1px;
+}
+.role-count {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--muted);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 2px 10px;
+}
+.role-body { padding: 20px; }
+.role-body.hidden { display: none; }
+
+/* Feature groups inside role */
+.feat-group { margin-bottom: 18px; }
+.feat-group-title {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--muted);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.feat-group-title::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+.feat-list { display: flex; flex-direction: column; gap: 7px; }
+.feat-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 9px 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  font-size: 12.5px;
+}
+.feat-item:hover { border-color: var(--border2); }
+.feat-badge {
+  font-family: var(--mono);
+  font-size: 9px;
+  border-radius: 4px;
+  padding: 2px 7px;
+  flex-shrink: 0;
+  margin-top: 1px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+.badge-must  { background: rgba(229,72,77,0.15);  color: var(--red);    border: 1px solid rgba(229,72,77,0.3); }
+.badge-should{ background: rgba(245,166,35,0.12);  color: var(--gold);   border: 1px solid rgba(245,166,35,0.3);}
+.badge-nice  { background: rgba(48,164,108,0.12);  color: var(--green);  border: 1px solid rgba(48,164,108,0.3);}
+.feat-text { color: var(--text); flex: 1; }
+.feat-text small { display: block; color: var(--muted); font-size: 11px; margin-top: 2px; }
+
+/* ── TABLE ───────────────────────────────── */
+.req-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+  margin-bottom: 20px;
+}
+.req-table th {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 9px 14px;
+  text-align: left;
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--muted);
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.req-table td {
+  border: 1px solid var(--border);
+  padding: 9px 14px;
+  color: var(--text);
+  vertical-align: top;
+}
+.req-table tr:hover td { background: rgba(255,255,255,0.015); }
+.req-table td.mono {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--teal);
+}
+.req-table td.muted { color: var(--muted); font-size: 12px; }
+
+/* ── TECH STACK ──────────────────────────── */
+.stack-row {
+  display: grid;
+  grid-template-columns: 160px 1fr;
+  gap: 0;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+  margin-bottom: 8px;
+}
+.stack-layer {
+  background: var(--surface);
+  padding: 10px 14px;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  color: var(--muted);
+  border-right: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+}
+.stack-items {
+  padding: 10px 14px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  background: var(--card);
+}
+.stack-chip {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  padding: 3px 10px;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--text);
+}
+.stack-chip.highlight {
+  background: rgba(45,123,244,0.1);
+  border-color: rgba(45,123,244,0.3);
+  color: var(--blue);
+}
+
+/* ── TIMELINE ────────────────────────────── */
+.timeline { position: relative; padding-left: 28px; }
+.timeline::before {
+  content: '';
+  position: absolute;
+  left: 6px; top: 8px; bottom: 8px;
+  width: 2px;
+  background: linear-gradient(to bottom, var(--blue), var(--teal), var(--green));
+  border-radius: 2px;
+}
+.tl-item {
+  position: relative;
+  margin-bottom: 24px;
+}
+.tl-item::before {
+  content: '';
+  position: absolute;
+  left: -25px; top: 6px;
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  border: 2px solid var(--blue);
+  background: var(--bg);
+}
+.tl-item:nth-child(2)::before { border-color: var(--teal); }
+.tl-item:nth-child(3)::before { border-color: var(--teal); }
+.tl-item:nth-child(4)::before { border-color: var(--green); }
+.tl-item:nth-child(5)::before { border-color: var(--green); }
+.tl-phase {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--muted);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+.tl-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 6px;
+}
+.tl-items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.tl-chip {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  padding: 3px 10px;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+/* ── PRIORITY MATRIX ─────────────────────── */
+.priority-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.priority-cell {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 16px;
+}
+.priority-cell-title {
+  font-size: 12px;
+  font-weight: 700;
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.p-tag {
+  font-family: var(--mono);
+  font-size: 9px;
+  padding: 2px 7px;
+  border-radius: 4px;
+  font-weight: 600;
+}
+
+/* ── PROGRESS BAR ────────────────────────── */
+.progress-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 8px;
+  font-size: 12px;
+}
+.progress-label { color: var(--muted); width: 160px; flex-shrink: 0; }
+.progress-track {
+  flex: 1;
+  background: var(--surface);
+  border-radius: 4px;
+  height: 6px;
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  border-radius: 4px;
+  transition: width 0.8s ease;
+}
+.progress-pct { font-family: var(--mono); font-size: 11px; color: var(--muted); width: 36px; text-align: right; }
+
+/* ── OCPP BLOCK ──────────────────────────── */
+.ocpp-flow {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+  margin-bottom: 12px;
+}
+.ocpp-node {
+  flex: 1;
+  padding: 14px 16px;
+  text-align: center;
+  border-right: 1px solid var(--border);
+}
+.ocpp-node:last-child { border-right: none; }
+.ocpp-node-label {
+  font-family: var(--mono);
+  font-size: 9px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 5px;
+}
+.ocpp-node-name {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text);
+}
+.ocpp-node-sub { font-size: 10.5px; color: var(--muted); margin-top: 3px; }
+.ocpp-arrow {
+  color: var(--muted);
+  padding: 0 4px;
+  font-size: 16px;
+  flex-shrink: 0;
+}
+
+/* ── SCROLLBAR ───────────────────────────── */
+::-webkit-scrollbar { width: 5px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+
+/* ── RESPONSIVE ──────────────────────────── */
+@media (max-width: 900px) {
+  .sidebar { display: none; }
+  .hero, .content { padding: 24px; }
+  .priority-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<div class="layout">
+
+<!-- ── SIDEBAR ───────────────────────────────────── -->
+<nav class="sidebar">
+  <div class="sidebar-logo">
+    <div class="label">Software Requirements</div>
+    <div class="title">EV Charging Platform</div>
+    <div class="version">v1.0 — March 2026</div>
+  </div>
+
+  <div class="nav-group">
+    <div class="nav-group-label">Overview</div>
+    <a class="nav-item active" href="#overview"><span class="nav-dot"></span>Project Overview</a>
+    <a class="nav-item" href="#architecture"><span class="nav-dot"></span>System Architecture</a>
+    <a class="nav-item" href="#users"><span class="nav-dot"></span>User Roles</a>
+  </div>
+
+  <div class="nav-group">
+    <div class="nav-group-label">Functional Requirements</div>
+    <a class="nav-item" href="#driver"><span class="nav-dot"></span>Driver App</a>
+    <a class="nav-item" href="#operator"><span class="nav-dot"></span>Operator Dashboard</a>
+    <a class="nav-item" href="#host"><span class="nav-dot"></span>Host Portal</a>
+    <a class="nav-item" href="#admin"><span class="nav-dot"></span>Admin Back-Office</a>
+  </div>
+
+  <div class="nav-group">
+    <div class="nav-group-label">Technical</div>
+    <a class="nav-item" href="#ocpp"><span class="nav-dot"></span>OCPP Integration</a>
+    <a class="nav-item" href="#payment"><span class="nav-dot"></span>Payment System</a>
+    <a class="nav-item" href="#nonfunc"><span class="nav-dot"></span>Non-Functional Req.</a>
+    <a class="nav-item" href="#stack"><span class="nav-dot"></span>Tech Stack Recommendation</a>
+  </div>
+
+  <div class="nav-group">
+    <div class="nav-group-label">Planning</div>
+    <a class="nav-item" href="#mvp"><span class="nav-dot"></span>MVP Scope</a>
+    <a class="nav-item" href="#roadmap"><span class="nav-dot"></span>Release Roadmap</a>
+    <a class="nav-item" href="#risks"><span class="nav-dot"></span>Risks & Constraints</a>
+  </div>
+</nav>
+
+<!-- ── MAIN ──────────────────────────────────────── -->
+<main class="main">
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-tag">SRS Document — Internal Use</div>
+  <h1>EV Charging <span>Platform</span><br>Requirements Specification</h1>
+  <p class="hero-sub">Full-stack platform covering driver mobile app, operator dashboard, host portal, and admin back-office — built on OCPP for AC Level 2 wallbox networks across Indonesian tier-2 cities.</p>
+  <div class="hero-meta">
+    <span class="meta-chip"><span class="dot" style="background:var(--teal)"></span>Version 1.0</span>
+    <span class="meta-chip"><span class="dot" style="background:var(--blue)"></span>4 User Roles</span>
+    <span class="meta-chip"><span class="dot" style="background:var(--gold)"></span>Mobile + Web</span>
+    <span class="meta-chip"><span class="dot" style="background:var(--green)"></span>OCPP 1.6J Compliant</span>
+    <span class="meta-chip"><span class="dot" style="background:var(--purple)"></span>March 2026</span>
+  </div>
+</div>
+
+<div class="content">
+
+<!-- ═══════════════════════════════════════════════════
+     1. PROJECT OVERVIEW
+════════════════════════════════════════════════════ -->
+<section class="section" id="overview">
+  <div class="section-header">
+    <span class="section-num">01</span>
+    <h2 class="section-title">Project Overview</h2>
+  </div>
+  <p class="section-desc">A multi-sided platform connecting EV drivers, charging station operators, host locations, and administrators — enabling the Revenue-Share (Model A) and Network Aggregator (Model B) business models for private SPKLU operators in Indonesia.</p>
+
+  <div class="card-grid">
+    <div class="card blue">
+      <div class="card-icon">📱</div>
+      <div class="card-title">Driver Mobile App</div>
+      <div class="card-body">Find nearby chargers, start/stop sessions, pay via QRIS or subscription, view charging history. Android + iOS.</div>
+    </div>
+    <div class="card teal">
+      <div class="card-icon">⚙️</div>
+      <div class="card-title">Operator Dashboard</div>
+      <div class="card-body">Manage charger network, monitor real-time utilization, configure pricing, view revenue analytics. Web app.</div>
+    </div>
+    <div class="card gold">
+      <div class="card-icon">🏢</div>
+      <div class="card-title">Host Portal</div>
+      <div class="card-body">Monitor chargers on their premises, view revenue share payouts, download monthly statements. Web + mobile.</div>
+    </div>
+    <div class="card purple">
+      <div class="card-icon">🛠️</div>
+      <div class="card-title">Admin Back-Office</div>
+      <div class="card-body">Full platform control: user management, charger provisioning, financial reconciliation, compliance reports.</div>
+    </div>
+  </div>
+
+  <table class="req-table">
+    <thead>
+      <tr><th>Attribute</th><th>Value</th></tr>
+    </thead>
+    <tbody>
+      <tr><td class="mono">project.name</td><td>EV Charging Platform — "Voltase" (working title)</td></tr>
+      <tr><td class="mono">project.scope</td><td>Tier-2 Indonesian cities: Magelang, Yogyakarta, Solo (Phase 1)</td></tr>
+      <tr><td class="mono">charger.type</td><td>AC Level 2 wallbox — 7kW (cars) & 3.5kW (motorcycles)</td></tr>
+      <tr><td class="mono">protocol</td><td>OCPP 1.6J (JSON over WebSocket)</td></tr>
+      <tr><td class="mono">currency</td><td>IDR (Indonesian Rupiah)</td></tr>
+      <tr><td class="mono">language</td><td>Bahasa Indonesia (primary), English (admin)</td></tr>
+      <tr><td class="mono">auth.method</td><td>Phone OTP + RFID card (optional), Google OAuth</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ═══════════════════════════════════════════════════
+     2. SYSTEM ARCHITECTURE
+════════════════════════════════════════════════════ -->
+<section class="section" id="architecture">
+  <div class="section-header">
+    <span class="section-num">02</span>
+    <h2 class="section-title">System Architecture</h2>
+  </div>
+  <p class="section-desc">The platform consists of five interconnected layers. The CSMS (Charging Station Management System) is the central hub that mediates between physical chargers and all four frontend applications.</p>
+
+  <div class="ocpp-flow">
+    <div class="ocpp-node">
+      <div class="ocpp-node-label">Physical</div>
+      <div class="ocpp-node-name">⚡ Chargers</div>
+      <div class="ocpp-node-sub">AC Level 2<br>OCPP-capable</div>
+    </div>
+    <div style="color:var(--muted);padding:0 6px;font-size:20px;align-self:center">⟷</div>
+    <div class="ocpp-node" style="background:rgba(45,123,244,0.06)">
+      <div class="ocpp-node-label">Backend Core</div>
+      <div class="ocpp-node-name" style="color:var(--blue)">🖥 CSMS</div>
+      <div class="ocpp-node-sub">OCPP Server<br>+ Business Logic</div>
+    </div>
+    <div style="color:var(--muted);padding:0 6px;font-size:20px;align-self:center">⟷</div>
+    <div class="ocpp-node">
+      <div class="ocpp-node-label">Services</div>
+      <div class="ocpp-node-name">🔧 API Gateway</div>
+      <div class="ocpp-node-sub">REST + WebSocket<br>Auth middleware</div>
+    </div>
+    <div style="color:var(--muted);padding:0 6px;font-size:20px;align-self:center">⟷</div>
+    <div class="ocpp-node">
+      <div class="ocpp-node-label">Clients</div>
+      <div class="ocpp-node-name">📱 Apps</div>
+      <div class="ocpp-node-sub">Driver · Operator<br>Host · Admin</div>
+    </div>
+  </div>
+
+  <div class="card-grid">
+    <div class="card teal">
+      <div class="card-title">CSMS — Charging Station Management System</div>
+      <div class="card-body">Core engine. Handles OCPP messaging (BootNotification, StartTransaction, StopTransaction, MeterValues, Heartbeat). Stores all session data. Exposes REST API to frontend clients.</div>
+    </div>
+    <div class="card blue">
+      <div class="card-title">Auth Service</div>
+      <div class="card-body">JWT-based auth with role scoping (driver / operator / host / admin). Phone OTP via WhatsApp/SMS. Optional RFID token mapping for frequent users.</div>
+    </div>
+    <div class="card gold">
+      <div class="card-title">Payment Service</div>
+      <div class="card-body">Integrates Midtrans (QRIS + VA) and Xendit for subscription billing. Handles wallet top-up, per-session deductions, subscription lifecycle, and monthly host payouts.</div>
+    </div>
+    <div class="card green">
+      <div class="card-title">Notification Service</div>
+      <div class="card-body">Push notifications (Firebase), WhatsApp Business API for receipts and alerts. Email for operator/host monthly statements.</div>
+    </div>
+    <div class="card purple">
+      <div class="card-title">Analytics Engine</div>
+      <div class="card-body">Aggregates session data into revenue dashboards, utilization heatmaps, per-site profitability reports, and host payout calculations.</div>
+    </div>
+    <div class="card red">
+      <div class="card-title">Maps & Location</div>
+      <div class="card-body">Google Maps SDK for charger discovery. Real-time availability sync. Directions integration. Geofence for session validation.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════
+     3. USER ROLES
+════════════════════════════════════════════════════ -->
+<section class="section" id="users">
+  <div class="section-header">
+    <span class="section-num">03</span>
+    <h2 class="section-title">User Roles & Permissions</h2>
+  </div>
+
+  <table class="req-table">
+    <thead>
+      <tr><th>Role</th><th>Platform</th><th>Auth Method</th><th>Key Permission Scope</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>🚗 EV Driver</strong></td>
+        <td>Mobile (Android/iOS)</td>
+        <td>Phone OTP / Google</td>
+        <td>Find chargers, start/stop session, pay, view history</td>
+      </tr>
+      <tr>
+        <td><strong>⚙️ Operator</strong></td>
+        <td>Web Dashboard + Mobile</td>
+        <td>Email + Password + 2FA</td>
+        <td>Manage all chargers, view revenue, configure pricing, manage host contracts</td>
+      </tr>
+      <tr>
+        <td><strong>🏢 Host Location</strong></td>
+        <td>Web Portal + Mobile</td>
+        <td>Email + Password</td>
+        <td>View chargers at own site only, view revenue share, download statements</td>
+      </tr>
+      <tr>
+        <td><strong>🛠️ Admin</strong></td>
+        <td>Web Back-Office</td>
+        <td>Email + Password + 2FA + IP whitelist</td>
+        <td>Full platform access, user management, financial reconciliation, system config</td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ═══════════════════════════════════════════════════
+     4. DRIVER APP
+════════════════════════════════════════════════════ -->
+<section class="section" id="driver">
+  <div class="section-header">
+    <span class="section-num">04</span>
+    <h2 class="section-title">Driver Mobile App</h2>
+  </div>
+  <p class="section-desc">Primary consumer-facing product. Must be simple, fast, and work reliably on mid-range Android devices (the dominant device class in Indonesian tier-2 cities). Supports both per-session and subscription charging models.</p>
+
+  <div class="role-block">
+    <div class="role-header" onclick="toggleRole(this)">
+      <div class="role-icon" style="background:rgba(45,123,244,0.15)">🚗</div>
+      <div class="role-info">
+        <div class="role-name">Onboarding & Authentication</div>
+        <div class="role-desc">Registration, login, profile setup, vehicle management</div>
+      </div>
+      <span class="role-count">6 features</span>
+    </div>
+    <div class="role-body">
+      <div class="feat-list">
+        <div class="feat-item"><span class="feat-badge badge-must">MUST</span><div class="feat-text">Phone number registration with OTP via WhatsApp or SMS<small>Indonesian mobile numbers only (+62). OTP expires in 5 minutes.</small></div></div>
+        <div class="feat-item"><span class="feat-badge badge-must">MUST</span><div class="feat-text">Google OAuth single sign-on alternative<small>Faster onboarding, recommended as primary flow for smartphone users.</small></div></div>
+        <div class="feat-item"><span class="feat-badge badge-must">MUST</span><div class="feat-text">Vehicle profile: type (car/motorcycle), make, model, battery capacity<small>Used to estimate charging time and display relevant charger types.</small></div></div>
+        <div class="feat-item"><span class="feat-badge badge-must">MUST</span><div class="feat-text">Multi-vehicle support — add up to 3 vehicles per account</div></div>
+        <div class="feat-item"><span class="feat-badge badge-should">SHOULD</span><div class="feat-text">Guest mode: scan QR → pay without account creation<small>QRIS only in guest mode. Receipt sent via WhatsApp.</small></div></div>
+        <div class="feat-item"><span class="feat-badge badge-nice">NICE</span><div class="feat-text">Referral code at registration — unlocks first session discount</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="role-block">
+    <div class="role-header" onclick="toggleRole(this)">
+      <div class="role-icon" style="background:rgba(45,123,244,0.15)">🗺️</div>
+      <div class="role-info">
+        <div class="role-name">Charger Discovery & Map</div>
+        <div class="role-desc">Finding and navigating to available chargers</div>
+      </div>
+      <span class="role-count">8 features</span>
+    </div>
+    <div class="role-body">
+      <div class="feat-list">
+        <div class="feat-item"><span class="feat-badge badge-must">MUST</span><div class="feat-text">Interactive map showing all charger locations with real-time availability status<small>Green = available, Yellow = occupied, Red = offline. Updates every 30 seconds.</small></div></div>
+        <div class="feat-item"><span class="feat-badge badge-must">MUST</span><div class="feat-text">Filter by: charger type (car 7kW / motorcycle 3.5kW), availability, distance, pricing</div></div>
+        <div class="feat-item"><span class="feat-badge badge-must">MUST</span><div class="feat-text">Charger detail page: location, address, available slots, pricing (per kWh + session fee), operating hours, photos</div></div>
+        <div class="feat-item"><span class="feat-badge badge-must">MUST</span><div class="feat-text">One-tap navigation: opens Google Maps / Waze with charger as destination</div></div>
+        <div class="feat-item"><span class="feat-badge badge-must">MUST</span><div class="feat-text">Offline-capable: last known charger list cached for 24 hours</div></div>
+        <div class="feat-item"><span class="feat-badge badge-should">SHOULD</span><div class="feat-text">Search by location name, area, or landmark (e.g. "kampus UMY", "Alun-alun Magelang")</div></div>
+        <div class="feat-item"><span class="feat-badge badge-should">SHOULD</span><div class="feat-text">Favourite locations — pin frequently visited chargers</div></div>
+        <div class="feat-item"><span class="feat-badge badge-nice">NICE</span><div class="feat-text">Estimated queue wait time based on average session length at busy chargers</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="role-block">
+    <div class="role-header" onclick="toggleRole(this)">
+      <div class="role-icon" style="background:rgba(45,123,244,0.15)">⚡</div>
+      <div class="role-info">
+        <div class="role-name">Charging Session Flow</div>
+        <div class="role-desc">Start, monitor, and stop a charging session</div>
+      </div>
+      <span class="role-count">9 features</span>
+    </div>
+    <div class="role-body">
+      <div class="feat-list">
+        <div class="feat-item"><span class="feat-badge badge-must">MUST</span><div class="feat-text">QR code scan to identify charger and initiate session<small>QR sticker on every charger unit. Fallback: manual charger ID entry.</small></div></div>
+        <div class="feat-item"><span class="feat-badge badge-must">MUST</span><div class="feat-text">Pre-session cost estimation: show estimated kWh, time, and cost based on vehicle battery + current charge level (user input)</div></div>
+        <div class="feat-item"><span class="feat-badge badge-must">MUST</span><div class="feat-text">Payment method selection before session start (wallet, QRIS, subscription)</div></div>
+        <div class="feat-item"><span class="feat-badge badge-must">MUST</span><div class="feat-text">Real-time session monitoring screen: kWh delivered, elapsed time, estimated cost so far, live charging power (kW)</div></div>
+        <div class="feat-item"><span class="feat-badge badge-must">MUST</span><div class="feat-text">Stop session: user-initiated via app OR automatic stop when vehicle battery full</div></div>
+        <div class="feat-item"><span class="feat-badge badge-must">MUST</span><div class="feat-text">Session receipt: total kWh, duration, cost breakdown (energy + service fee), timestamp — sent in-app and via WhatsApp</div></div>
+        <div class="feat-item"><span class="feat-badge badge-must">MUST</span><div class="feat-text">Session state recovery: if app closes during session, state restored on reopen</div></div>
+        <div class="feat-item"><span class="feat-badge badge-should">SHOULD</span><div class="feat-text">Push notification when charging complete or when battery reaches user-set target %</div></div>
+        <div class="feat-item"><span class="feat-badge badge-should">SHOULD</span><div class="feat-text">RFID card linking: tap card to start/stop session without opening app</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="role-block">
+    <div class="role-header" onclick="toggleRole(this)">
+      <div class="role-icon" style="background:rgba(45,123,244,0.15)">💳</div>
+      <div class="role-info">
+        <div class="role-name">Wallet & Subscription</div>
+        <div class="role-desc">In-app wallet, top-up, and monthly subscription management</div>
+      </div>
+      <span class="role-count">7 features</span>
+    </div>
+    <div class="role-body">
+      <div class="feat-list">
+        <div class="feat-item"><span class="feat-badge badge-must">MUST</span><div class="feat-text">In-app wallet: top-up via QRIS, Bank Transfer (BRI/BNI/Mandiri/BCA virtual account), GoPay, OVO, Dana<small>Minimum top-up: Rp 20.000. Maximum balance: Rp 2.000.000.</small></div></div>
+        <div class="feat-item"><span class="feat-badge badge-must">MUST</span><div class="feat-text">Monthly subscription plan: Rp 350.000/month — unlimited charging at all network locations<small>Auto-debit from wallet or linked payment method on renewal date.</small></div></div>
+        <div class="feat-item"><span class="feat-badge badge-must">MUST</span><div class="feat-text">Subscription status page: active plan, renewal date, usage this month (kWh + sessions), savings vs. pay-per-use</div></div>
+        <div class="feat-item"><span class="feat-badge badge-must">MUST</span><div class="feat-text">Transaction history: all top-ups, session charges, subscription payments with downloadable receipt</div></div>
+        <div class="feat-item"><span class="feat-badge badge-should">SHOULD</span><div class="feat-text">Low balance push notification when wallet drops below Rp 25.000</div></div>
+        <div class="feat-item"><span class="feat-badge badge-should">SHOULD</span><div class="feat-text">Subscription pause: freeze up to 1 month per year (for users travelling abroad or not using EV)</div></div>
+        <div class="feat-item"><span class="feat-badge badge-nice">NICE</span><div class="feat-text">Corporate wallet: company pays for employee charging — monthly invoice to company email</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════
+     5. OPERATOR DASHBOARD
+════════════════════════════════════════════════════ -->
+<section class="section" id="operator">
+  <div class="section-header">
+    <span class="section-num">05</span>
+    <h2 class="section-title">Operator Dashboard</h2>
+  </div>
+  <p class="section-desc">Web-first dashboard (responsive, also works on mobile). The operator is the primary business user — this dashboard is their command center for managing the entire charging network across all sites.</p>
+
+  <div class="role-block">
+    <div class="role-header" onclick="toggleRole(this)">
+      <div class="role-icon" style="background:rgba(12,200,170,0.12)">📊</div>
+      <div class="role-info">
+        <div class="role-name">Overview & Analytics</div>
+        <div class="role-desc">Real-time and historical performance metrics</div>
+      </div>
+      <span class="role-count">8 features</span>
+    </div>
+    <div class="role-body">
+      <div class="feat-list">
+        <div class="feat-item"><span class="feat-badge badge-must">MUST</span><div class="feat-text">KPI summary cards: total revenue today/month, kWh sold, active sessions, offline chargers<small>Refreshes every 60 seconds. Alert badge for any offline charger.</small></div></div>
+        <div class="feat-item"><span class="feat-badge badge-must">MUST</span><div class="feat-text">Revenue chart: daily/weekly/monthly, breakdowns by site, charger type, and revenue stream (session vs. subscription)</div></div>
+        <div class="feat-item"><span class="feat-badge badge-must">MUST</span><div class="feat-text">Utilization heatmap per site: shows peak hours across each day of the week</div></div>
+        <div class="feat-item"><span class="feat-badge badge-must">MUST</span><div class="feat-text">Per-site P&L: revenue, electricity cost (if logged), host payout, net margin per site</div></div>
+        <div class="feat-item"><span class="feat-badge badge-must">MUST</span><div class="feat-text">Session log: searchable, filterable table of all charging sessions across all sites</div></div>
+        <div class="feat-item"><span class="feat-badge badge-should">SHOULD</span><div class="feat-text">Export reports: CSV / PDF for any date range, any site — for accounting and host payout evidence</div></div>
+        <div class="feat-item"><span class="feat-badge badge-should">SHOULD</span><div class="feat-text">Subscriber dashboard: active subscriptions count, churn rate, MRR (Monthly Recurring Revenue)</div></div>
+        <div class="feat-item"><span class="feat-badge badge-nice">NICE</span><div class="feat-text">Break-even calculator per site: inputs CAPEX, shows projected payback based on current utilisation trend</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="role-block">
+    <div class="role-header" onclick="toggleRole(this)">
+      <div class="role-icon" style="background:rgba(12,200,170,0.12)">🔌</div>
+      <div class="role-info">
+        <div class="role-name">Charger Management (OCPP)</div>
+        <div class="role-desc">Remote control, configuration, and monitoring of all charger units</div>
+      </div>
+      <span class="role-count">10 features</span>
+    </div>
+    <div class="role-body">
+      <div class="feat-list">
+        <div class="feat-item"><span class="feat-badge badge-must">MUST</span><div class="feat-text">Charger list: all units with live status (Available / Charging / Faulted / Offline), last heartbeat, firmware version</div></div>
+        <div class="feat-item"><span class="feat-badge badge-must">MUST</span><div class="feat-text">Remote start/stop session — override from dashboard for troubleshooting</div></div>
+        <div class="feat-item"><span class="feat-badge badge-must">MUST</span><div class="feat-text">Remote reset (soft & hard) per charger unit via OCPP ChangeAvailability command</div></div>
+        <div class="feat-item"><span class="feat-badge badge-must">MUST</span><div class="feat-text">Charger provisioning: add new charger to network (generate OCPP identity, assign to site, set pricing profile)</div></div>
+        <div class="feat-item"><span class="feat-badge badge-must">MUST</span><div class="feat-text">Pricing configuration per charger or per site: set Rp/kWh rate, session fee, peak/off-peak pricing windows</div></div>
+        <div class="feat-item"><span class="feat-badge badge-must">MUST</span><div class="feat-text">Fault & alert log: timestamped fault codes from chargers with severity level and suggested action</div></div>
+        <div class="feat-item"><span class="feat-badge badge-must">MUST</span><div class="feat-text">OCPP message log per charger: raw message history for debugging (last 7 days)</div></div>
+        <div class="feat-item"><span class="feat-badge badge-should">SHOULD</span><div class="feat-text">Firmware OTA update: push firmware updates to compatible chargers remotely</div></div>
+        <div class="feat-item"><span class="feat-badge badge-should">SHOULD</span><div class="feat-text">Scheduled availability: set charger to offline during maintenance windows</div></div>
+        <div class="feat-item"><span class="feat-badge badge-nice">NICE</span><div class="feat-text">Load balancing: auto-cap power distribution when multiple chargers share a single circuit</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="role-block">
+    <div class="role-header" onclick="toggleRole(this)">
+      <div class="role-icon" style="background:rgba(12,200,170,0.12)">🤝</div>
+      <div class="role-info">
+        <div class="role-name">Host Location Management</div>
+        <div class="role-desc">Manage revenue-share contracts and monthly payouts to host locations</div>
+      </div>
+      <span class="role-count">6 features</span>
+    </div>
+    <div class="role-body">
+      <div class="feat-list">
+        <div class="feat-item"><span class="feat-badge badge-must">MUST</span><div class="feat-text">Host directory: all host locations with contract type, revenue share %, bank account, contract end date</div></div>
+        <div class="feat-item"><span class="feat-badge badge-must">MUST</span><div class="feat-text">Monthly payout calculation: auto-compute host share based on site revenue, deduct electricity cost, generate payout amount</div></div>
+        <div class="feat-item"><span class="feat-badge badge-must">MUST</span><div class="feat-text">Payout disbursement: initiate bank transfer to host account, record status (pending / paid / failed)</div></div>
+        <div class="feat-item"><span class="feat-badge badge-must">MUST</span><div class="feat-text">Host statement generation: PDF monthly statement showing sessions, revenue, and payout — auto-sent to host email</div></div>
+        <div class="feat-item"><span class="feat-badge badge-should">SHOULD</span><div class="feat-text">Contract storage: upload and store signed host agreement PDF per location</div></div>
+        <div class="feat-item"><span class="feat-badge badge-should">SHOULD</span><div class="feat-text">Host performance ranking: which sites generate highest revenue, highest utilization — to prioritise expansion</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════
+     6. HOST PORTAL
+════════════════════════════════════════════════════ -->
+<section class="section" id="host">
+  <div class="section-header">
+    <span class="section-num">06</span>
+    <h2 class="section-title">Host Location Portal</h2>
+  </div>
+  <p class="section-desc">Read-only view scoped strictly to the host's own location(s). Designed to be simple — a café owner or school admin should be able to understand it without training. Web + mobile.</p>
+
+  <div class="role-block">
+    <div class="role-header" onclick="toggleRole(this)">
+      <div class="role-icon" style="background:rgba(245,166,35,0.12)">🏢</div>
+      <div class="role-info">
+        <div class="role-name">Host Dashboard Features</div>
+        <div class="role-desc">Everything a host location needs to see</div>
+      </div>
+      <span class="role-count">8 features</span>
+    </div>
+    <div class="role-body">
+      <div class="feat-list">
+        <div class="feat-item"><span class="feat-badge badge-must">MUST</span><div class="feat-text">Live charger status for their location: how many plugged in right now, status of each unit</div></div>
+        <div class="feat-item"><span class="feat-badge badge-must">MUST</span><div class="feat-text">Revenue share summary: this month's earnings, last month's payout, YTD total earnings</div></div>
+        <div class="feat-item"><span class="feat-badge badge-must">MUST</span><div class="feat-text">Session count: number of unique charging sessions today, this week, this month</div></div>
+        <div class="feat-item"><span class="feat-badge badge-must">MUST</span><div class="feat-text">Monthly statement download: PDF with full session breakdown, revenue calculation, and payout amount</div></div>
+        <div class="feat-item"><span class="feat-badge badge-must">MUST</span><div class="feat-text">Payout history: list of all past disbursements with date, amount, and bank transfer reference</div></div>
+        <div class="feat-item"><span class="feat-badge badge-should">SHOULD</span><div class="feat-text">Busiest hours chart: when are most drivers charging at their location — useful for business planning</div></div>
+        <div class="feat-item"><span class="feat-badge badge-should">SHOULD</span><div class="feat-text">Bank account management: update payout bank account with verification</div></div>
+        <div class="feat-item"><span class="feat-badge badge-nice">NICE</span><div class="feat-text">Promo code generator: host can create a discount code for their regular customers (e.g. "KAMPUSX" for 10% off)</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════
+     7. ADMIN BACK-OFFICE
+════════════════════════════════════════════════════ -->
+<section class="section" id="admin">
+  <div class="section-header">
+    <span class="section-num">07</span>
+    <h2 class="section-title">Admin Back-Office</h2>
+  </div>
+  <p class="section-desc">Internal tool for the platform operator team. Web only. Requires 2FA and IP whitelist. Full platform access with audit logging on all sensitive operations.</p>
+
+  <div class="role-block">
+    <div class="role-header" onclick="toggleRole(this)">
+      <div class="role-icon" style="background:rgba(139,92,246,0.12)">🛠️</div>
+      <div class="role-info">
+        <div class="role-name">Admin Features</div>
+        <div class="role-desc">Complete platform control and financial oversight</div>
+      </div>
+      <span class="role-count">12 features</span>
+    </div>
+    <div class="role-body">
+      <div class="feat-list">
+        <div class="feat-item"><span class="feat-badge badge-must">MUST</span><div class="feat-text">User management: view, suspend, delete, reset password for all driver/operator/host accounts</div></div>
+        <div class="feat-item"><span class="feat-badge badge-must">MUST</span><div class="feat-text">Charger provisioning master: full CRUD on all chargers, override any setting, force-offline any unit</div></div>
+        <div class="feat-item"><span class="feat-badge badge-must">MUST</span><div class="feat-text">Financial reconciliation: gross revenue, payment gateway fees, host payouts, net platform revenue — daily/monthly</div></div>
+        <div class="feat-item"><span class="feat-badge badge-must">MUST</span><div class="feat-text">Subscription management: view all active/cancelled subscriptions, manually grant/revoke, apply comps</div></div>
+        <div class="feat-item"><span class="feat-badge badge-must">MUST</span><div class="feat-text">Refund management: process session refund (disputed sessions, charger faults), log reason, update balance</div></div>
+        <div class="feat-item"><span class="feat-badge badge-must">MUST</span><div class="feat-text">Dispute resolution log: customer complaints linked to session ID, resolution status, notes</div></div>
+        <div class="feat-item"><span class="feat-badge badge-must">MUST</span><div class="feat-text">Audit log: timestamped record of all admin actions (who did what, when) — immutable, 12-month retention</div></div>
+        <div class="feat-item"><span class="feat-badge badge-must">MUST</span><div class="feat-text">Platform-wide pricing override: emergency ability to freeze all pricing or push a platform-wide promo</div></div>
+        <div class="feat-item"><span class="feat-badge badge-should">SHOULD</span><div class="feat-text">Network health monitor: uptime % per charger, avg heartbeat interval, chargers not seen in 24h</div></div>
+        <div class="feat-item"><span class="feat-badge badge-should">SHOULD</span><div class="feat-text">Promo & voucher management: create discount codes (% or flat), set expiry, usage limits, assign to segments</div></div>
+        <div class="feat-item"><span class="feat-badge badge-should">SHOULD</span><div class="feat-text">Content management: update charger location photos, descriptions, operating hours from back-office</div></div>
+        <div class="feat-item"><span class="feat-badge badge-nice">NICE</span><div class="feat-text">BI reporting export: structured data export to Excel/CSV for external analysis or investor reporting</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════
+     8. OCPP INTEGRATION
+════════════════════════════════════════════════════ -->
+<section class="section" id="ocpp">
+  <div class="section-header">
+    <span class="section-num">08</span>
+    <h2 class="section-title">OCPP Integration Requirements</h2>
+  </div>
+  <p class="section-desc">The CSMS must implement OCPP 1.6J (JSON over WebSocket) as the minimum standard. All chargers purchased must be OCPP 1.6J compliant before deployment.</p>
+
+  <table class="req-table">
+    <thead>
+      <tr><th>OCPP Message</th><th>Direction</th><th>Required</th><th>Purpose</th></tr>
+    </thead>
+    <tbody>
+      <tr><td class="mono">BootNotification</td><td>Charger → CSMS</td><td><span class="feat-badge badge-must">MUST</span></td><td>Charger registers with server on power-on</td></tr>
+      <tr><td class="mono">Heartbeat</td><td>Charger → CSMS</td><td><span class="feat-badge badge-must">MUST</span></td><td>Keep-alive every 60 seconds. Offline detection.</td></tr>
+      <tr><td class="mono">Authorize</td><td>Charger → CSMS</td><td><span class="feat-badge badge-must">MUST</span></td><td>Validate RFID token before session starts</td></tr>
+      <tr><td class="mono">StartTransaction</td><td>Charger → CSMS</td><td><span class="feat-badge badge-must">MUST</span></td><td>Session started, meter value at start recorded</td></tr>
+      <tr><td class="mono">StopTransaction</td><td>Charger → CSMS</td><td><span class="feat-badge badge-must">MUST</span></td><td>Session ended, total kWh delivered, stop reason</td></tr>
+      <tr><td class="mono">MeterValues</td><td>Charger → CSMS</td><td><span class="feat-badge badge-must">MUST</span></td><td>Live kWh readings during session (every 60 seconds)</td></tr>
+      <tr><td class="mono">StatusNotification</td><td>Charger → CSMS</td><td><span class="feat-badge badge-must">MUST</span></td><td>Connector status changes (Available / Charging / Faulted)</td></tr>
+      <tr><td class="mono">RemoteStartTransaction</td><td>CSMS → Charger</td><td><span class="feat-badge badge-must">MUST</span></td><td>App-triggered session start</td></tr>
+      <tr><td class="mono">RemoteStopTransaction</td><td>CSMS → Charger</td><td><span class="feat-badge badge-must">MUST</span></td><td>App-triggered session stop</td></tr>
+      <tr><td class="mono">ChangeAvailability</td><td>CSMS → Charger</td><td><span class="feat-badge badge-must">MUST</span></td><td>Take charger offline/online from dashboard</td></tr>
+      <tr><td class="mono">Reset</td><td>CSMS → Charger</td><td><span class="feat-badge badge-must">MUST</span></td><td>Soft/hard reset from dashboard</td></tr>
+      <tr><td class="mono">UpdateFirmware</td><td>CSMS → Charger</td><td><span class="feat-badge badge-should">SHOULD</span></td><td>OTA firmware updates</td></tr>
+      <tr><td class="mono">GetDiagnostics</td><td>CSMS → Charger</td><td><span class="feat-badge badge-should">SHOULD</span></td><td>Pull diagnostic logs from charger</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ═══════════════════════════════════════════════════
+     9. PAYMENT SYSTEM
+════════════════════════════════════════════════════ -->
+<section class="section" id="payment">
+  <div class="section-header">
+    <span class="section-num">09</span>
+    <h2 class="section-title">Payment System Requirements</h2>
+  </div>
+
+  <table class="req-table">
+    <thead>
+      <tr><th>Payment Method</th><th>Flow</th><th>Provider</th><th>Priority</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>QRIS</strong></td>
+        <td>Generate dynamic QR per session → driver scans with GoPay/OVO/Dana/ShopeePay → webhook confirms payment → session starts</td>
+        <td>Midtrans / Xendit</td>
+        <td><span class="feat-badge badge-must">MUST</span></td>
+      </tr>
+      <tr>
+        <td><strong>Virtual Account</strong></td>
+        <td>Wallet top-up only. Driver selects bank (BRI/BNI/Mandiri/BCA), pays VA, balance credited within 5 min</td>
+        <td>Midtrans</td>
+        <td><span class="feat-badge badge-must">MUST</span></td>
+      </tr>
+      <tr>
+        <td><strong>GoPay / OVO / Dana</strong></td>
+        <td>Direct e-wallet deduction via API. Driver links e-wallet to account. One-tap payment.</td>
+        <td>Midtrans Snap</td>
+        <td><span class="feat-badge badge-must">MUST</span></td>
+      </tr>
+      <tr>
+        <td><strong>Monthly Subscription</strong></td>
+        <td>Auto-recurring charge on renewal date. Deducted from wallet or linked e-wallet. Email + push notification 3 days before renewal.</td>
+        <td>Xendit Recurring</td>
+        <td><span class="feat-badge badge-must">MUST</span></td>
+      </tr>
+      <tr>
+        <td><strong>In-App Wallet</strong></td>
+        <td>Pre-funded wallet (top-up via VA/QRIS). Deducted per session. Low-balance alert.</td>
+        <td>Internal ledger</td>
+        <td><span class="feat-badge badge-must">MUST</span></td>
+      </tr>
+      <tr>
+        <td><strong>Host Payout</strong></td>
+        <td>Monthly bank transfer to host's registered bank account. Triggered by operator on dashboard.</td>
+        <td>Xendit Disbursement</td>
+        <td><span class="feat-badge badge-must">MUST</span></td>
+      </tr>
+      <tr>
+        <td><strong>Credit Card</strong></td>
+        <td>Not in MVP. Consider for Phase 2 corporate accounts.</td>
+        <td>Midtrans</td>
+        <td><span class="feat-badge badge-nice">NICE</span></td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ═══════════════════════════════════════════════════
+     10. NON-FUNCTIONAL REQUIREMENTS
+════════════════════════════════════════════════════ -->
+<section class="section" id="nonfunc">
+  <div class="section-header">
+    <span class="section-num">10</span>
+    <h2 class="section-title">Non-Functional Requirements</h2>
+  </div>
+
+  <div class="card-grid">
+    <div class="card teal">
+      <div class="card-title">⚡ Performance</div>
+      <div class="card-body">App cold start &lt; 3 seconds. Map load &lt; 2 seconds. Session start command → charger response &lt; 5 seconds. API response p95 &lt; 800ms.</div>
+    </div>
+    <div class="card blue">
+      <div class="card-title">📶 Reliability</div>
+      <div class="card-body">CSMS uptime SLA: 99.5% monthly. Charger offline detection within 3 minutes of missed heartbeat. Session data never lost (WAL logging).</div>
+    </div>
+    <div class="card green">
+      <div class="card-title">📱 Compatibility</div>
+      <div class="card-body">Android 8.0+ (API 26). iOS 13+. Web: Chrome 80+, Firefox 80+, Safari 14+. Optimised for 4G connections; functional on 3G.</div>
+    </div>
+    <div class="card gold">
+      <div class="card-title">🔐 Security</div>
+      <div class="card-body">TLS 1.2+ for all connections. JWT with 1-hour expiry + refresh tokens. PCI-DSS delegated to payment gateway. No raw card data stored.</div>
+    </div>
+    <div class="card purple">
+      <div class="card-title">🌍 Localisation</div>
+      <div class="card-body">Bahasa Indonesia throughout driver app. Currency always IDR with thousand separators (Rp 25.000). Timezone: WIB (UTC+7).</div>
+    </div>
+    <div class="card red">
+      <div class="card-title">♿ Accessibility</div>
+      <div class="card-body">WCAG 2.1 AA for web dashboards. Minimum tap target 44×44px on mobile. High-contrast mode support for outdoor use in bright sunlight.</div>
+    </div>
+  </div>
+
+  <div style="margin-top:16px">
+    <div class="feat-group-title">Scalability targets</div>
+    <div class="progress-row"><span class="progress-label">Concurrent drivers</span><div class="progress-track"><div class="progress-fill" style="width:40%;background:var(--teal)"></div></div><span class="progress-pct">1,000</span></div>
+    <div class="progress-row"><span class="progress-label">Active chargers</span><div class="progress-track"><div class="progress-fill" style="width:30%;background:var(--blue)"></div></div><span class="progress-pct">500</span></div>
+    <div class="progress-row"><span class="progress-label">Sessions/day</span><div class="progress-track"><div class="progress-fill" style="width:25%;background:var(--gold)"></div></div><span class="progress-pct">5,000</span></div>
+    <div class="progress-row"><span class="progress-label">Data retention</span><div class="progress-track"><div class="progress-fill" style="width:60%;background:var(--green)"></div></div><span class="progress-pct">3 yr</span></div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════
+     11. TECH STACK RECOMMENDATION
+════════════════════════════════════════════════════ -->
+<section class="section" id="stack">
+  <div class="section-header">
+    <span class="section-num">11</span>
+    <h2 class="section-title">Recommended Tech Stack</h2>
+  </div>
+  <p class="section-desc">Recommended stack optimised for: Indonesian developer talent availability, cost-efficiency, and the scale required for Phase 1 (1–100 chargers).</p>
+
+  <div class="stack-row"><div class="stack-layer">Mobile App</div><div class="stack-items"><span class="stack-chip highlight">React Native</span><span class="stack-chip">Expo</span><span class="stack-chip">React Navigation</span><span class="stack-chip">Zustand</span><span class="stack-chip">Google Maps SDK</span></div></div>
+  <div class="stack-row"><div class="stack-layer">Web Dashboards</div><div class="stack-items"><span class="stack-chip highlight">Next.js 14</span><span class="stack-chip">TypeScript</span><span class="stack-chip">Tailwind CSS</span><span class="stack-chip">Recharts</span><span class="stack-chip">ShadCN UI</span></div></div>
+  <div class="stack-row"><div class="stack-layer">Backend / CSMS</div><div class="stack-items"><span class="stack-chip highlight">Node.js + Fastify</span><span class="stack-chip">WebSocket (ws)</span><span class="stack-chip">OCPP-J 1.6</span><span class="stack-chip">BullMQ (jobs)</span></div></div>
+  <div class="stack-row"><div class="stack-layer">Database</div><div class="stack-items"><span class="stack-chip highlight">PostgreSQL</span><span class="stack-chip">Redis (cache/queue)</span><span class="stack-chip">TimescaleDB (meter data)</span></div></div>
+  <div class="stack-row"><div class="stack-layer">Auth</div><div class="stack-items"><span class="stack-chip highlight">Supabase Auth</span><span class="stack-chip">JWT + Refresh</span><span class="stack-chip">WhatsApp OTP (Fonnte)</span></div></div>
+  <div class="stack-row"><div class="stack-layer">Payments</div><div class="stack-items"><span class="stack-chip highlight">Midtrans</span><span class="stack-chip">Xendit (subscriptions + disbursement)</span></div></div>
+  <div class="stack-row"><div class="stack-layer">Notifications</div><div class="stack-items"><span class="stack-chip highlight">Firebase FCM</span><span class="stack-chip">WhatsApp Business API</span><span class="stack-chip">Resend (email)</span></div></div>
+  <div class="stack-row"><div class="stack-layer">Infrastructure</div><div class="stack-items"><span class="stack-chip highlight">Railway / Render</span><span class="stack-chip">Cloudflare (CDN + DDoS)</span><span class="stack-chip">AWS S3 (files)</span><span class="stack-chip">Sentry (errors)</span></div></div>
+  <div class="stack-row"><div class="stack-layer">Maps</div><div class="stack-items"><span class="stack-chip highlight">Google Maps Platform</span><span class="stack-chip">Places API</span><span class="stack-chip">Directions API</span></div></div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════
+     12. MVP SCOPE
+════════════════════════════════════════════════════ -->
+<section class="section" id="mvp">
+  <div class="section-header">
+    <span class="section-num">12</span>
+    <h2 class="section-title">MVP Scope — What Ships First</h2>
+  </div>
+  <p class="section-desc">MVP is the minimum product needed to operate the first 5–10 sites commercially. Everything marked MUST in sections above is MVP. SHOULD items are Phase 2. NICE items are Phase 3.</p>
+
+  <div class="priority-grid">
+    <div class="priority-cell">
+      <div class="priority-cell-title"><span class="p-tag" style="background:rgba(229,72,77,0.15);color:var(--red);border:1px solid rgba(229,72,77,0.3)">MVP — Phase 1</span>In first release</div>
+      <div class="feat-list">
+        <div class="feat-item" style="padding:7px 10px"><div class="feat-text" style="font-size:12px">Driver app: register, find charger, QR scan, start/stop session, QRIS pay, receipt</div></div>
+        <div class="feat-item" style="padding:7px 10px"><div class="feat-text" style="font-size:12px">In-app wallet top-up (VA + GoPay/OVO)</div></div>
+        <div class="feat-item" style="padding:7px 10px"><div class="feat-text" style="font-size:12px">Monthly subscription (Rp 350k) with auto-renewal</div></div>
+        <div class="feat-item" style="padding:7px 10px"><div class="feat-text" style="font-size:12px">CSMS: OCPP 1.6J, all core messages</div></div>
+        <div class="feat-item" style="padding:7px 10px"><div class="feat-text" style="font-size:12px">Operator dashboard: KPIs, charger management, session log, pricing config</div></div>
+        <div class="feat-item" style="padding:7px 10px"><div class="feat-text" style="font-size:12px">Host portal: live status, revenue share, payout history, statement download</div></div>
+        <div class="feat-item" style="padding:7px 10px"><div class="feat-text" style="font-size:12px">Admin: user mgmt, refunds, audit log, reconciliation</div></div>
+        <div class="feat-item" style="padding:7px 10px"><div class="feat-text" style="font-size:12px">Monthly host payout via Xendit disbursement</div></div>
+      </div>
+    </div>
+    <div class="priority-cell">
+      <div class="priority-cell-title"><span class="p-tag" style="background:rgba(245,166,35,0.12);color:var(--gold);border:1px solid rgba(245,166,35,0.3)">Phase 2</span>After first 10 sites live</div>
+      <div class="feat-list">
+        <div class="feat-item" style="padding:7px 10px"><div class="feat-text" style="font-size:12px">RFID card linking for frequent users</div></div>
+        <div class="feat-item" style="padding:7px 10px"><div class="feat-text" style="font-size:12px">Guest mode (QR pay without account)</div></div>
+        <div class="feat-item" style="padding:7px 10px"><div class="feat-text" style="font-size:12px">Utilization heatmap + per-site P&L</div></div>
+        <div class="feat-item" style="padding:7px 10px"><div class="feat-text" style="font-size:12px">OTA firmware update</div></div>
+        <div class="feat-item" style="padding:7px 10px"><div class="feat-text" style="font-size:12px">Promo codes & voucher system</div></div>
+        <div class="feat-item" style="padding:7px 10px"><div class="feat-text" style="font-size:12px">Subscription pause feature</div></div>
+        <div class="feat-item" style="padding:7px 10px"><div class="feat-text" style="font-size:12px">Network health monitoring dashboard</div></div>
+        <div class="feat-item" style="padding:7px 10px"><div class="feat-text" style="font-size:12px">Push notifications: charge complete, low balance</div></div>
+      </div>
+    </div>
+    <div class="priority-cell">
+      <div class="priority-cell-title"><span class="p-tag" style="background:rgba(48,164,108,0.12);color:var(--green);border:1px solid rgba(48,164,108,0.3)">Phase 3</span>Platform scale (50+ sites)</div>
+      <div class="feat-list">
+        <div class="feat-item" style="padding:7px 10px"><div class="feat-text" style="font-size:12px">Corporate wallet / B2B fleet accounts</div></div>
+        <div class="feat-item" style="padding:7px 10px"><div class="feat-text" style="font-size:12px">Break-even calculator in operator dashboard</div></div>
+        <div class="feat-item" style="padding:7px 10px"><div class="feat-text" style="font-size:12px">Platform white-labeling for sub-operators</div></div>
+        <div class="feat-item" style="padding:7px 10px"><div class="feat-text" style="font-size:12px">Roaming network (other operators' chargers in app)</div></div>
+        <div class="feat-item" style="padding:7px 10px"><div class="feat-text" style="font-size:12px">Smart load balancing between chargers</div></div>
+        <div class="feat-item" style="padding:7px 10px"><div class="feat-text" style="font-size:12px">In-app advertising placements</div></div>
+        <div class="feat-item" style="padding:7px 10px"><div class="feat-text" style="font-size:12px">Host promo code generator</div></div>
+        <div class="feat-item" style="padding:7px 10px"><div class="feat-text" style="font-size:12px">BI/investor reporting export</div></div>
+      </div>
+    </div>
+    <div class="priority-cell">
+      <div class="priority-cell-title"><span class="p-tag" style="background:rgba(139,92,246,0.12);color:var(--purple);border:1px solid rgba(139,92,246,0.3)">Build Time Est.</span>rough estimate</div>
+      <div class="feat-list">
+        <div class="feat-item" style="padding:7px 10px"><div class="feat-text" style="font-size:12px"><strong>CSMS + Backend:</strong> 6–8 weeks (1 senior backend dev)</div></div>
+        <div class="feat-item" style="padding:7px 10px"><div class="feat-text" style="font-size:12px"><strong>Driver Mobile App:</strong> 8–10 weeks (1–2 React Native devs)</div></div>
+        <div class="feat-item" style="padding:7px 10px"><div class="feat-text" style="font-size:12px"><strong>Operator Dashboard:</strong> 4–6 weeks (1 frontend dev)</div></div>
+        <div class="feat-item" style="padding:7px 10px"><div class="feat-text" style="font-size:12px"><strong>Host Portal:</strong> 2–3 weeks (shared with dashboard)</div></div>
+        <div class="feat-item" style="padding:7px 10px"><div class="feat-text" style="font-size:12px"><strong>Admin Back-Office:</strong> 3–4 weeks</div></div>
+        <div class="feat-item" style="padding:7px 10px"><div class="feat-text" style="font-size:12px"><strong>Total MVP:</strong> ~4–5 months with 3-person team</div></div>
+        <div class="feat-item" style="padding:7px 10px"><div class="feat-text" style="font-size:12px"><strong>Est. dev cost:</strong> Rp 150–300 juta (Indonesian freelance/agency)</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════
+     13. ROADMAP
+════════════════════════════════════════════════════ -->
+<section class="section" id="roadmap">
+  <div class="section-header">
+    <span class="section-num">13</span>
+    <h2 class="section-title">Release Roadmap</h2>
+  </div>
+
+  <div class="timeline">
+    <div class="tl-item">
+      <div class="tl-phase">Month 1–2</div>
+      <div class="tl-title">Foundation — Backend & CSMS</div>
+      <div class="tl-items">
+        <span class="tl-chip">OCPP Server setup</span>
+        <span class="tl-chip">Database schema</span>
+        <span class="tl-chip">Auth service</span>
+        <span class="tl-chip">Payment gateway integration</span>
+        <span class="tl-chip">CSMS API design</span>
+      </div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-phase">Month 2–4</div>
+      <div class="tl-title">Core Apps — Driver Mobile + Operator Web</div>
+      <div class="tl-items">
+        <span class="tl-chip">Driver app (all MUST features)</span>
+        <span class="tl-chip">Operator dashboard</span>
+        <span class="tl-chip">QRIS + wallet</span>
+        <span class="tl-chip">Session flow</span>
+        <span class="tl-chip">Maps integration</span>
+      </div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-phase">Month 4–5</div>
+      <div class="tl-title">Host Portal + Admin + QA</div>
+      <div class="tl-items">
+        <span class="tl-chip">Host portal</span>
+        <span class="tl-chip">Admin back-office</span>
+        <span class="tl-chip">Subscription billing</span>
+        <span class="tl-chip">Host payout flow</span>
+        <span class="tl-chip">End-to-end testing</span>
+      </div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-phase">Month 5–6</div>
+      <div class="tl-title">Pilot Launch — First 3–5 Sites</div>
+      <div class="tl-items">
+        <span class="tl-chip">Beta with real chargers</span>
+        <span class="tl-chip">First host locations</span>
+        <span class="tl-chip">Bug fixes from real usage</span>
+        <span class="tl-chip">App store submission</span>
+      </div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-phase">Month 7–12</div>
+      <div class="tl-title">Phase 2 — Growth Features + Scale</div>
+      <div class="tl-items">
+        <span class="tl-chip">RFID cards</span>
+        <span class="tl-chip">Promo system</span>
+        <span class="tl-chip">Analytics upgrade</span>
+        <span class="tl-chip">Guest mode</span>
+        <span class="tl-chip">Expand to 20+ sites</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════
+     14. RISKS & CONSTRAINTS
+════════════════════════════════════════════════════ -->
+<section class="section" id="risks">
+  <div class="section-header">
+    <span class="section-num">14</span>
+    <h2 class="section-title">Risks & Constraints</h2>
+  </div>
+
+  <table class="req-table">
+    <thead>
+      <tr><th>Risk</th><th>Impact</th><th>Mitigation</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>OCPP charger incompatibility</strong></td>
+        <td class="muted">Charger from Tokopedia may have incomplete OCPP implementation</td>
+        <td>Test OCPP compliance before bulk purchase. Require OCPP 1.6J certificate from supplier.</td>
+      </tr>
+      <tr>
+        <td><strong>Payment gateway reliability</strong></td>
+        <td class="muted">QRIS / VA downtime blocks session starts</td>
+        <td>Implement fallback: allow session to start, charge from wallet, settle payment async.</td>
+      </tr>
+      <tr>
+        <td><strong>PLN internet at host site</strong></td>
+        <td class="muted">Charger needs internet for OCPP. Weak WiFi = lost connection.</td>
+        <td>Specify 4G SIM module in charger spec OR provide TP-Link 4G router per site.</td>
+      </tr>
+      <tr>
+        <td><strong>Low EV density in year 1</strong></td>
+        <td class="muted">Low sessions per day means delayed ROI</td>
+        <td>MVP cost kept low. Prioritise sites near EV dealerships or corporate fleets.</td>
+      </tr>
+      <tr>
+        <td><strong>Developer talent shortage</strong></td>
+        <td class="muted">OCPP backend is niche — hard to find in tier-2 cities</td>
+        <td>Use open-source CSMS (OCPP-J library) as starting point. Consider remote dev team.</td>
+      </tr>
+      <tr>
+        <td><strong>Regulatory (BI / OJK)</strong></td>
+        <td class="muted">In-app wallet may require BI e-money licence if balance exceeds Rp 10 juta</td>
+        <td>Cap wallet at Rp 2 juta initially. Consult OJK on sandbox programme eligibility.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div style="margin-top:16px; padding:16px 20px; background:var(--card); border:1px solid var(--border2); border-radius:10px; border-left: 3px solid var(--gold);">
+    <div style="font-size:12px; font-weight:700; color:var(--gold); margin-bottom:6px;">⚠️ Key Regulatory Note</div>
+    <div style="font-size:12.5px; color:var(--muted); line-height:1.65;">The in-app wallet falls under Bank Indonesia Regulation No. 20/6/PBI/2018 on e-money. Wallets with stored value below Rp 2 juta per user are classified as <strong style="color:var(--text)">unregistered e-money</strong> and do not require a full BI licence — but the operator must register as an e-money issuer. Consult a fintech lawyer before launch.</div>
+  </div>
+</section>
+
+<!-- footer -->
+<div style="margin-top:40px; padding:20px; border-top:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+  <div style="font-family:var(--mono); font-size:10px; color:var(--dim)">SRS v1.0 · EV Charging Platform · March 2026 · Internal Use Only</div>
+  <div style="display:flex; gap:8px;">
+    <span class="meta-chip"><span class="dot" style="background:var(--red)"></span>MUST = MVP required</span>
+    <span class="meta-chip"><span class="dot" style="background:var(--gold)"></span>SHOULD = Phase 2</span>
+    <span class="meta-chip"><span class="dot" style="background:var(--green)"></span>NICE = Phase 3</span>
+  </div>
+</div>
+
+</div><!-- /content -->
+</main>
+</div><!-- /layout -->
+
+<script>
+// Sidebar active state on scroll
+const sections = document.querySelectorAll('section[id]');
+const navItems = document.querySelectorAll('.nav-item');
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      navItems.forEach(n => n.classList.remove('active'));
+      const active = document.querySelector(`.nav-item[href="#${entry.target.id}"]`);
+      if (active) active.classList.add('active');
+    }
+  });
+}, { threshold: 0.3 });
+sections.forEach(s => observer.observe(s));
+
+// Toggle role blocks
+function toggleRole(header) {
+  const body = header.nextElementSibling;
+  body.classList.toggle('hidden');
+}
+</script>
+</body>
+</html>

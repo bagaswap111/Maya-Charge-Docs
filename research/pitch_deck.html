@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Maya Charge — Pitch Deck RGBI 2026</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap');
+:root{--terra:#C4562A;--terra-dark:#7C3A1E;--terra-mid:#D9764A;--terra-light:#EFA882;--terra-pale:#F7DDD0;--terra-ghost:#FDF5F1;--earth:#3D2B1F;--earth-mid:#6B4535;--earth-light:#A07060;--teal:#1A8C7A;--teal2:#24B89E;--gold:#D4A24C;--lime:#5DBF6E;--white:#FFFAF7;--sans:'Plus Jakarta Sans',sans-serif;--display:'Playfair Display',Georgia,serif;--mono:'JetBrains Mono',monospace;}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{background:#111;color:var(--white);font-family:var(--sans);font-size:14px}
+
+/* SLIDE SYSTEM */
+.deck{display:flex;flex-direction:column;gap:3px}
+.slide{min-height:100vh;display:flex;flex-direction:column;padding:60px 72px;position:relative;overflow:hidden;page-break-after:always}
+.slide-num{position:absolute;bottom:24px;right:32px;font-family:var(--mono);font-size:11px;color:rgba(255,255,255,.2)}
+
+/* SLIDE TYPES */
+.s-dark{background:var(--earth)}
+.s-terra{background:var(--terra)}
+.s-light{background:var(--white);color:var(--earth)}
+.s-teal{background:var(--teal)}
+.s-split{background:var(--earth)}
+.s-mid{background:#1a1208}
+
+/* TYPOGRAPHY */
+.ey{font-family:var(--mono);font-size:10px;letter-spacing:.2em;text-transform:uppercase;margin-bottom:14px;opacity:.6;display:flex;align-items:center;gap:8px}
+.ey::before{content:'';width:20px;height:1.5px;background:currentColor}
+h1{font-family:var(--display);font-size:52px;font-weight:700;line-height:1.1;letter-spacing:-.02em;margin-bottom:14px}
+h2{font-family:var(--display);font-size:36px;font-weight:700;line-height:1.15;letter-spacing:-.01em;margin-bottom:10px}
+h3{font-size:14px;font-weight:700;margin-bottom:6px}
+.sub{font-size:16px;font-weight:300;opacity:.55;max-width:580px;line-height:1.6;margin-bottom:32px}
+.highlight{color:var(--terra-mid)}
+.s-light .highlight{color:var(--terra)}
+.s-light h2,.s-light h3{color:var(--earth)}
+.s-light .ey{color:var(--earth-light)}
+
+/* STAT CARDS */
+.stat-row{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:24px 0}
+.stat-box{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:20px;text-align:center}
+.s-light .stat-box{background:var(--terra-ghost);border-color:var(--border, #EAD8CF)}
+.stat-big{font-family:var(--display);font-size:42px;font-weight:700;line-height:1;margin-bottom:6px}
+.stat-lbl{font-size:12px;opacity:.55;line-height:1.4}
+
+/* PROBLEM GRID */
+.prob-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:20px 0;flex:1}
+.prob-card{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:18px;border-left:3px solid}
+.prob-card.r{border-left-color:#e05050}
+.prob-card-title{font-size:12.5px;font-weight:700;margin-bottom:6px}
+.prob-card-body{font-size:12px;opacity:.55;line-height:1.55}
+
+/* MODEL CARDS */
+.model-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0;flex:1}
+.model-card{border-radius:12px;padding:22px;border:1px solid}
+.model-card.ma{background:rgba(196,86,42,.1);border-color:rgba(196,86,42,.3)}
+.model-card.mb{background:rgba(26,140,122,.1);border-color:rgba(26,140,122,.3)}
+.model-badge{font-family:var(--mono);font-size:9px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:3px 10px;border-radius:4px;margin-bottom:12px;display:inline-block}
+.ma .model-badge{background:rgba(196,86,42,.2);color:var(--terra-light)}
+.mb .model-badge{background:rgba(26,140,122,.2);color:var(--teal2)}
+.model-title{font-family:var(--display);font-size:20px;font-weight:700;margin-bottom:8px}
+.model-items{list-style:none;padding:0}
+.model-items li{font-size:12.5px;opacity:.7;padding:5px 0 5px 16px;position:relative;border-bottom:1px solid rgba(255,255,255,.06);line-height:1.5}
+.model-items li:last-child{border-bottom:none}
+.model-items li::before{content:'→';position:absolute;left:0;opacity:.5;font-size:11px;top:7px}
+
+/* SIM SECTION */
+.sim-cols{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0;flex:1}
+.sim-col{border-radius:12px;overflow:hidden;border:1px solid}
+.sim-col.p{border-color:rgba(196,86,42,.4)}
+.sim-col.o{border-color:rgba(26,140,122,.4)}
+.sim-hdr{padding:12px 16px;font-weight:700;font-size:13px}
+.sim-col.p .sim-hdr{background:rgba(196,86,42,.15);color:var(--terra-light)}
+.sim-col.o .sim-hdr{background:rgba(26,140,122,.15);color:var(--teal2)}
+.sim-row{display:flex;justify-content:space-between;padding:8px 16px;border-top:1px solid rgba(255,255,255,.06);font-size:12.5px}
+.sim-key{opacity:.55}
+.sim-val{font-family:var(--mono);font-size:11px;font-weight:600}
+
+/* SCALE TABLE */
+.scale-tbl{width:100%;border-collapse:collapse;margin:14px 0}
+.scale-tbl th{font-family:var(--mono);font-size:9px;text-transform:uppercase;letter-spacing:.08em;opacity:.4;padding:8px 0;text-align:right;border-bottom:1px solid rgba(255,255,255,.1)}
+.scale-tbl th:first-child{text-align:left}
+.scale-tbl td{padding:9px 0;font-size:13px;text-align:right;border-bottom:1px solid rgba(255,255,255,.06);opacity:.75}
+.scale-tbl td:first-child{text-align:left;font-weight:600;opacity:1}
+.scale-tbl td.grn{color:var(--teal2);opacity:1;font-weight:700}
+
+/* TIMELINE */
+.tl-horiz{display:flex;gap:0;margin:24px 0;flex:1;align-items:stretch}
+.tl-phase{flex:1;padding:18px 14px;border-right:1px solid rgba(255,255,255,.1);position:relative}
+.tl-phase:last-child{border-right:none}
+.tl-month{font-family:var(--mono);font-size:10px;font-weight:600;color:var(--terra-light);margin-bottom:8px;text-transform:uppercase;letter-spacing:.08em}
+.tl-title{font-size:13px;font-weight:700;margin-bottom:8px}
+.tl-items{font-size:11.5px;opacity:.5;line-height:1.6}
+
+/* CONTRIBUTION */
+.contrib-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:20px 0;flex:1}
+.contrib-card{background:var(--terra-ghost);border:1px solid var(--terra-pale);border-radius:10px;padding:18px;border-top:3px solid}
+.contrib-card.t{border-top-color:var(--terra)}
+.contrib-card.tl{border-top-color:var(--teal)}
+.contrib-card.g{border-top-color:var(--gold)}
+.contrib-card.l{border-top-color:var(--lime)}
+.contrib-card .ci{font-size:22px;margin-bottom:8px}
+.contrib-card h3{font-size:13px;color:var(--earth);margin-bottom:6px}
+.contrib-card p{font-size:12px;color:var(--earth-mid);line-height:1.6}
+
+/* TECH CHIPS */
+.tech-row{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.tech-chip{font-family:var(--mono);font-size:11px;padding:5px 12px;border-radius:6px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.06);color:rgba(255,255,255,.75)}
+.tech-chip.primary{background:rgba(26,140,122,.15);border-color:rgba(26,140,122,.4);color:var(--teal2)}
+
+/* COST TABLE */
+.cost-row{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.cost-lbl{font-size:12px;opacity:.6;width:200px;flex-shrink:0}
+.cost-track{flex:1;background:rgba(255,255,255,.08);border-radius:4px;height:8px;overflow:hidden}
+.cost-fill{height:100%;border-radius:4px}
+.cost-val{font-family:var(--mono);font-size:11px;opacity:.7;width:100px;text-align:right}
+
+/* CLOSING */
+.closing-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:28px 0}
+.closing-box{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:16px;text-align:center}
+.closing-big{font-family:var(--display);font-size:22px;font-weight:700;color:var(--gold);margin-bottom:4px}
+.closing-sub{font-size:11px;opacity:.5;line-height:1.4}
+
+@media(max-width:800px){.slide{padding:40px 32px;min-height:auto}.stat-row,.prob-grid,.model-grid,.sim-cols,.contrib-grid,.closing-grid{grid-template-columns:1fr}.tl-horiz{flex-direction:column}}
+</style>
+</head>
+<body>
+<div class="deck">
+
+<!-- SLIDE 1: COVER -->
+<div class="slide s-dark">
+  <div class="ey" style="color:var(--terra-light)">Research Grant Bank Indonesia 2026 · Topik 4</div>
+  <h1><span class="highlight">Maya Charge</span><br>Model Bisnis Operator SPKLU</h1>
+  <p class="sub">Revenue-Share Host-Location + Platform Network Aggregator berbasis AC Level 2 untuk kota menengah Indonesia</p>
+  <div style="margin-top:auto;display:flex;gap:12px;flex-wrap:wrap">
+    <span style="font-family:var(--mono);font-size:11px;padding:5px 14px;border-radius:20px;border:1px solid rgba(255,255,255,.1);color:rgba(255,255,255,.4)">[Nama Peneliti] · [Universitas]</span>
+    <span style="font-family:var(--mono);font-size:11px;padding:5px 14px;border-radius:20px;border:1px solid rgba(255,255,255,.1);color:rgba(255,255,255,.4)">Maret 2026</span>
+    <span style="font-family:var(--mono);font-size:11px;padding:5px 14px;border-radius:20px;background:rgba(196,86,42,.15);border:1px solid rgba(196,86,42,.3);color:var(--terra-light)">Maks Rp 250 Juta</span>
+  </div>
+  <div class="slide-num">1 / 12</div>
+</div>
+
+<!-- SLIDE 2: THE OPPORTUNITY -->
+<div class="slide s-mid">
+  <div class="ey" style="color:var(--terra-light)">The Opportunity</div>
+  <h2>Pasar Besar, <span class="highlight">Pemain Swasta Hampir Nol</span></h2>
+  <p class="sub">SPKLU tumbuh 299% pada 2024 — tapi 73% dikuasai PLN. Di kota menengah, tidak ada satu pun operator swasta bermerek.</p>
+  <div class="stat-row">
+    <div class="stat-box"><div class="stat-big" style="color:var(--terra-mid)">299%</div><div class="stat-lbl">Pertumbuhan SPKLU 2024<br>(1.081 → 3.233 unit)</div></div>
+    <div class="stat-box"><div class="stat-big" style="color:var(--gold)">73%</div><div class="stat-lbl">Pangsa pasar PLN<br>Swasta hampir tidak ada</div></div>
+    <div class="stat-box"><div class="stat-big" style="color:var(--teal2)">133 Jt</div><div class="stat-lbl">Motor konvensional<br>yang bisa beralih ke listrik</div></div>
+  </div>
+  <div class="stat-row">
+    <div class="stat-box"><div class="stat-big" style="color:var(--lime)">100K+</div><div class="stat-lbl">EV motor terjual 2024<br>+63% year-on-year</div></div>
+    <div class="stat-box"><div class="stat-big" style="color:var(--terra-light)">6%</div><div class="stat-lbl">KUR Investasi BRI<br>tersedia, belum dipakai</div></div>
+    <div class="stat-box"><div class="stat-big" style="color:rgba(255,255,255,.5)">0</div><div class="stat-lbl">Operator bermerek<br>di kota menengah</div></div>
+  </div>
+  <div class="slide-num">2 / 12</div>
+</div>
+
+<!-- SLIDE 3: THE PROBLEM -->
+<div class="slide s-dark">
+  <div class="ey" style="color:var(--terra-light)">Root Cause Analysis</div>
+  <h2>Mengapa Operator Swasta <span class="highlight">Tidak Muncul?</span></h2>
+  <p class="sub">Empat akar masalah struktural yang mengunci pasar.</p>
+  <div class="prob-grid">
+    <div class="prob-card r"><div class="prob-card-title">🐔 Chicken &amp; Egg</div><div class="prob-card-body">Sedikit EV → tidak ada investor SPKLU → tidak ada infrastruktur → sedikit EV. Lingkaran setan yang hanya bisa dipecah dengan model bisnis yang tepat.</div></div>
+    <div class="prob-card r"><div class="prob-card-title">💸 Salah Teknologi</div><div class="prob-card-body">DC fast charger Rp 500 juta+ dipasang di tempat orang parkir 2–4 jam. AC Level 2 Rp 27–35 juta/site adalah solusi yang tepat dan terjangkau.</div></div>
+    <div class="prob-card r"><div class="prob-card-title">📵 Tidak Ada Platform</div><div class="prob-card-body">Tidak ada app/network OCPP+MQTT yang mengintegrasikan multi-site untuk UMKM kota menengah. Operator berjalan sendiri-sendiri.</div></div>
+    <div class="prob-card r"><div class="prob-card-title">🏦 Tidak Ada Blueprint</div><div class="prob-card-body">Tidak ada model bisnis tervalidasi secara akademik — padahal KUR 6%/tahun tersedia. Bank tidak bisa membiayai tanpa kelayakan yang terbukti.</div></div>
+  </div>
+  <div class="slide-num">3 / 12</div>
+</div>
+
+<!-- SLIDE 4: THE SOLUTION -->
+<div class="slide s-dark">
+  <div class="ey" style="color:var(--teal2)">Our Research Solution</div>
+  <h2>Dua Model Bisnis yang <span style="color:var(--teal2)">Dikaji</span></h2>
+  <div class="model-grid">
+    <div class="model-card ma">
+      <div class="model-badge">Model A</div>
+      <div class="model-title">Revenue-Share<br>Host-Location</div>
+      <ul class="model-items">
+        <li>Operator pasang hardware + software (CAPEX Rp 27–35 jt/site)</li>
+        <li>Host (kampus, kafe, kantor) sediakan lahan — ZERO CAPEX bagi host</li>
+        <li>Revenue split 80:20 (operator:host) atau fee tetap</li>
+        <li>Kontrak eksklusif 3–5 tahun — moat kompetitif</li>
+        <li>OCPP 1.6J compliant — satu dashboard untuk semua</li>
+      </ul>
+    </div>
+    <div class="model-card mb">
+      <div class="model-badge">Model B</div>
+      <div class="model-title">Platform Network<br>Aggregator</div>
+      <ul class="model-items">
+        <li>Semua site terintegrasi via OCPP + EMQX MQTT broker</li>
+        <li>QoS 2 untuk billing events — zero message loss</li>
+        <li>Revenue: per kWh + subscription Rp 350rb/bln + B2B fleet</li>
+        <li>Network effect: makin banyak lokasi → makin menarik pengguna</li>
+        <li>App: Maya Charge (Flutter) — iOS, Android, Web</li>
+      </ul>
+    </div>
+  </div>
+  <div class="slide-num">4 / 12</div>
+</div>
+
+<!-- SLIDE 5: FINANCIAL SIM -->
+<div class="slide s-dark">
+  <div class="ey" style="color:var(--terra-light)">Proof of Concept</div>
+  <h2>Simulasi Finansial: <span class="highlight">Site Universitas</span></h2>
+  <p class="sub">Satu fakultas, dua skenario. Data dari simulasi arus kas yang telah dijalankan sebagai uji konsep.</p>
+  <div class="sim-cols">
+    <div class="sim-col p">
+      <div class="sim-hdr">😰 Pesimistik</div>
+      <div class="sim-row"><span class="sim-key">EV Mobil + Motor</span><span class="sim-val">5 + 10 unit</span></div>
+      <div class="sim-row"><span class="sim-key">Hari aktif/minggu</span><span class="sim-val">2 hari</span></div>
+      <div class="sim-row"><span class="sim-key">kWh/bulan</span><span class="sim-val">991 kWh</span></div>
+      <div class="sim-row"><span class="sim-key">Net operator/bulan</span><span class="sim-val" style="color:var(--terra-light)">Rp 392.800</span></div>
+      <div class="sim-row"><span class="sim-key">Host share/bulan</span><span class="sim-val">Rp 198.200</span></div>
+      <div class="sim-row"><span class="sim-key">Payback CAPEX</span><span class="sim-val">~70 bulan</span></div>
+    </div>
+    <div class="sim-col o">
+      <div class="sim-hdr">🚀 Optimistik</div>
+      <div class="sim-row"><span class="sim-key">EV Mobil + Motor</span><span class="sim-val">10 + 20 unit</span></div>
+      <div class="sim-row"><span class="sim-key">Hari aktif/minggu</span><span class="sim-val">3 hari</span></div>
+      <div class="sim-row"><span class="sim-key">kWh/bulan</span><span class="sim-val">5.494 kWh</span></div>
+      <div class="sim-row"><span class="sim-key">Net operator/bulan</span><span class="sim-val" style="color:var(--teal2)">Rp 4.699.808</span></div>
+      <div class="sim-row"><span class="sim-key">Host share/bulan</span><span class="sim-val">Rp 1.428.440</span></div>
+      <div class="sim-row"><span class="sim-key">Payback CAPEX</span><span class="sim-val">~7,5 bulan</span></div>
+    </div>
+  </div>
+  <div style="background:rgba(26,140,122,.1);border:1px solid rgba(26,140,122,.3);border-radius:8px;padding:12px 16px;font-size:12.5px;opacity:.85">💡 CAPEX Rp 27–35 juta/site dapat diakses via <strong>KUR BRI 6%/tahun</strong> (cicilan ~Rp 534rb/bln). Net revenue &gt; cicilan mulai bulan pertama pada skenario optimistik.</div>
+  <div class="slide-num">5 / 12</div>
+</div>
+
+<!-- SLIDE 6: NETWORK SCALE -->
+<div class="slide s-mid">
+  <div class="ey" style="color:var(--gold)">Network Effect</div>
+  <h2>Proyeksi Skala Jaringan</h2>
+  <p class="sub">Net revenue per bulan saat jaringan berkembang. Infra cost hanya 2,6% dari revenue Phase 3.</p>
+  <table class="scale-tbl">
+    <thead><tr><th>Jumlah Site</th><th>Net/bln Pesimistik</th><th>Net/bln Optimistik</th><th>CAPEX Total</th><th>Infra Cost/bln</th></tr></thead>
+    <tbody>
+      <tr><td>1 site</td><td>Rp 392.800</td><td class="grn">Rp 4.699.808</td><td>Rp 27–35 juta</td><td>$46 (~Rp 736k)</td></tr>
+      <tr><td>5 sites</td><td>Rp 1,96 juta</td><td class="grn">Rp 23,5 juta</td><td>Rp 137–175 juta</td><td>$46 (free tiers)</td></tr>
+      <tr><td>10 sites</td><td>Rp 3,9 juta</td><td class="grn">Rp 47 juta</td><td>Rp 275–350 juta</td><td>$148 (~Rp 2,4 juta)</td></tr>
+      <tr><td>20 sites</td><td>Rp 7,9 juta</td><td class="grn">Rp 94 juta</td><td>Rp 550–700 juta</td><td>$148</td></tr>
+      <tr style="border-top:2px solid rgba(255,255,255,.2)"><td><strong>50 sites</strong></td><td>Rp 19,6 juta</td><td class="grn"><strong>Rp 235 juta</strong></td><td>Rp 1,4–1,75 M</td><td>$386 (~Rp 6,2 juta)</td></tr>
+    </tbody>
+  </table>
+  <div class="slide-num">6 / 12</div>
+</div>
+
+<!-- SLIDE 7: TECH STACK -->
+<div class="slide s-dark">
+  <div class="ey" style="color:var(--teal2)">Technology</div>
+  <h2>Tech Stack — <span style="color:var(--teal2)">Final Decision</span></h2>
+  <p class="sub">3 rounds of review: initial → performance upgrade → MQTT + Mapbox/OSM decision. All costs verified March 2026.</p>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:16px 0">
+    <div>
+      <div style="font-family:var(--mono);font-size:9.5px;text-transform:uppercase;letter-spacing:.1em;color:rgba(255,255,255,.3);margin-bottom:10px">Mobile + Web</div>
+      <div class="tech-row"><span class="tech-chip primary">Flutter (Dart)</span><span class="tech-chip">Riverpod</span><span class="tech-chip">flutter_map</span></div>
+      <div style="font-family:var(--mono);font-size:9.5px;text-transform:uppercase;letter-spacing:.1em;color:rgba(255,255,255,.3);margin:12px 0 10px">Backend / CSMS</div>
+      <div class="tech-row"><span class="tech-chip primary">Go (Golang)</span><span class="tech-chip">goroutines</span><span class="tech-chip">Asynq</span></div>
+      <div style="font-family:var(--mono);font-size:9.5px;text-transform:uppercase;letter-spacing:.1em;color:rgba(255,255,255,.3);margin:12px 0 10px">MQTT Broker</div>
+      <div class="tech-row"><span class="tech-chip primary">EMQX Cloud</span><span class="tech-chip">QoS 0/1/2</span><span class="tech-chip">LWT</span></div>
+    </div>
+    <div>
+      <div style="font-family:var(--mono);font-size:9.5px;text-transform:uppercase;letter-spacing:.1em;color:rgba(255,255,255,.3);margin-bottom:10px">Data Layer</div>
+      <div class="tech-row"><span class="tech-chip primary">PostgreSQL</span><span class="tech-chip">TimescaleDB</span><span class="tech-chip">Redis Stack</span><span class="tech-chip">pgBouncer</span></div>
+      <div style="font-family:var(--mono);font-size:9.5px;text-transform:uppercase;letter-spacing:.1em;color:rgba(255,255,255,.3);margin:12px 0 10px">Maps</div>
+      <div class="tech-row"><span class="tech-chip primary">Mapbox (OSM)</span><span class="tech-chip">Free Phase 1</span></div>
+      <div style="font-family:var(--mono);font-size:9.5px;text-transform:uppercase;letter-spacing:.1em;color:rgba(255,255,255,.3);margin:12px 0 10px">Infrastructure</div>
+      <div class="tech-row"><span class="tech-chip primary">Fly.io Singapore</span><span class="tech-chip">Supabase Pro</span><span class="tech-chip">Cloudflare</span></div>
+    </div>
+  </div>
+  <div class="slide-num">7 / 12</div>
+</div>
+
+<!-- SLIDE 8: COST -->
+<div class="slide s-mid">
+  <div class="ey" style="color:var(--gold)">Economics</div>
+  <h2>Biaya Infrastruktur Teknologi</h2>
+  <p class="sub">Infra cost vs revenue — sangat lean. Verified March 2026 pricing.</p>
+  <div class="cost-row"><span class="cost-lbl">Phase 1 (1–10 sites)</span><div class="cost-track"><div class="cost-fill" style="width:6%;background:var(--terra)"></div></div><span class="cost-val">$46/bln</span></div>
+  <div class="cost-row"><span class="cost-lbl">Phase 2 (10–50 sites)</span><div class="cost-track"><div class="cost-fill" style="width:19%;background:var(--gold)"></div></div><span class="cost-val">$148/bln</span></div>
+  <div class="cost-row"><span class="cost-lbl">Phase 3 (50+ sites)</span><div class="cost-track"><div class="cost-fill" style="width:50%;background:var(--teal)"></div></div><span class="cost-val">$386/bln</span></div>
+  <div style="margin:20px 0;font-size:12px;opacity:.5">Sebagai % dari revenue optimistik Phase 3 (Rp 235 juta/bln):</div>
+  <div class="cost-row"><span class="cost-lbl">Infra (Fly + EMQX + Supabase etc)</span><div class="cost-track"><div class="cost-fill" style="width:2.6%;background:var(--teal)"></div></div><span class="cost-val">2.6%</span></div>
+  <div class="cost-row"><span class="cost-lbl">Payment fees (~2.2%)</span><div class="cost-track"><div class="cost-fill" style="width:2.2%;background:var(--gold)"></div></div><span class="cost-val">2.2%</span></div>
+  <div class="cost-row"><span class="cost-lbl">Host payouts (20%)</span><div class="cost-track"><div class="cost-fill" style="width:20%;background:var(--earth-light)"></div></div><span class="cost-val">20%</span></div>
+  <div class="cost-row"><span class="cost-lbl">Net ke operator</span><div class="cost-track"><div class="cost-fill" style="width:75%;background:var(--lime)"></div></div><span class="cost-val">~75%</span></div>
+  <div style="margin-top:16px;font-size:12px;opacity:.5">Dev cost MVP: Rp 108–184 juta sekali bayar (3–4 orang, ~5 bulan)</div>
+  <div class="slide-num">8 / 12</div>
+</div>
+
+<!-- SLIDE 9: METHODOLOGY -->
+<div class="slide s-dark">
+  <div class="ey" style="color:var(--terra-light)">Research Design</div>
+  <h2>Metodologi — <span class="highlight">Mixed Methods</span></h2>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:20px 0;flex:1">
+    <div style="background:rgba(196,86,42,.08);border:1px solid rgba(196,86,42,.2);border-radius:10px;padding:18px">
+      <div style="font-family:var(--mono);font-size:9px;color:var(--terra-light);text-transform:uppercase;letter-spacing:.1em;margin-bottom:10px">01 · Literature</div>
+      <div style="font-size:13px;font-weight:700;margin-bottom:8px">Systematic Review</div>
+      <div style="font-size:12px;opacity:.55;line-height:1.6">Scopus/WoS 2018–2025 · Protokol PRISMA · Keywords EV charging, OCPP, platform aggregator, green finance UMKM</div>
+    </div>
+    <div style="background:rgba(26,140,122,.08);border:1px solid rgba(26,140,122,.2);border-radius:10px;padding:18px">
+      <div style="font-family:var(--mono);font-size:9px;color:var(--teal2);text-transform:uppercase;letter-spacing:.1em;margin-bottom:10px">02 · Quantitative</div>
+      <div style="font-size:13px;font-weight:700;margin-bottom:8px">Financial Modelling</div>
+      <div style="font-size:12px;opacity:.55;line-height:1.6">DCF multi-skenario · Monte Carlo 10.000 iterasi · Analisis sensitivitas 8 variabel · Tornado chart · Break-even per fase</div>
+    </div>
+    <div style="background:rgba(212,162,76,.08);border:1px solid rgba(212,162,76,.2);border-radius:10px;padding:18px">
+      <div style="font-family:var(--mono);font-size:9px;color:var(--gold);text-transform:uppercase;letter-spacing:.1em;margin-bottom:10px">03 · Qualitative</div>
+      <div style="font-size:13px;font-weight:700;margin-bottom:8px">Wawancara Mendalam</div>
+      <div style="font-size:12px;opacity:.55;line-height:1.6">15–20 informan · 2–3 kota menengah · Host, EV owner, PLN, bank KUR · Analisis tematik NVivo</div>
+    </div>
+  </div>
+  <div class="slide-num">9 / 12</div>
+</div>
+
+<!-- SLIDE 10: TIMELINE -->
+<div class="slide s-dark">
+  <div class="ey" style="color:var(--terra-light)">Execution Plan</div>
+  <h2>Lini Masa 6 Bulan</h2>
+  <div class="tl-horiz">
+    <div class="tl-phase"><div class="tl-month">Mei '26</div><div class="tl-title">Kick-off &amp; Setup</div><div class="tl-items">Protokol penelitian · Instrumen wawancara · Model DCF v1</div></div>
+    <div class="tl-phase"><div class="tl-month">Jun '26</div><div class="tl-title">Literature &amp; Data</div><div class="tl-items">SLR selesai · Data sekunder SPKLU · Model DCF v1</div></div>
+    <div class="tl-phase"><div class="tl-month">Jul '26</div><div class="tl-title">Fieldwork</div><div class="tl-items">20 wawancara · Observasi lokasi · Validasi asumsi</div></div>
+    <div class="tl-phase"><div class="tl-month">Agt '26</div><div class="tl-title">Analisis</div><div class="tl-items">NVivo · Monte Carlo · Model DCF final</div></div>
+    <div class="tl-phase"><div class="tl-month">Sep '26</div><div class="tl-title">Penulisan</div><div class="tl-items">Draft artikel · Policy brief draft</div></div>
+    <div class="tl-phase"><div class="tl-month">Okt '26</div><div class="tl-title">Finalisasi</div><div class="tl-items">Submit jurnal · Policy brief final · Toolkit released</div></div>
+  </div>
+  <div style="margin-top:auto;background:rgba(196,86,42,.1);border:1px solid rgba(196,86,42,.25);border-radius:8px;padding:12px 16px;font-size:12.5px">
+    ⏰ <strong>Seminar Riset RGBI: November 2026</strong> · Batas Concept Note: 30 Maret 2026 · Presentasi Kandidat: 20–22 April 2026
+  </div>
+  <div class="slide-num">10 / 12</div>
+</div>
+
+<!-- SLIDE 11: CONTRIBUTION -->
+<div class="slide s-light">
+  <div class="ey">Research Contribution</div>
+  <h2>Mengapa Relevan untuk <span class="highlight">Bank Indonesia?</span></h2>
+  <div class="contrib-grid">
+    <div class="contrib-card t">
+      <div class="ci">📚</div>
+      <h3>Kontribusi Akademik</h3>
+      <p>Mengisi gap literatur model bisnis SPKLU di negara berkembang kepulauan. Framework hybrid BMC + Platform Theory + DCF/NPV yang belum pernah dipublikasikan untuk konteks Indonesia.</p>
+    </div>
+    <div class="contrib-card tl">
+      <div class="ci">🏦</div>
+      <h3>Relevansi ke Bank Indonesia</h3>
+      <p>Landasan empiris untuk dua agenda strategis BI: (1) ekosistem pembiayaan hijau, (2) penguatan UMKM. Menganalisis peran KUR &amp; green bond mikro sebagai katalis pertumbuhan operator SPKLU swasta.</p>
+    </div>
+    <div class="contrib-card g">
+      <div class="ci">📋</div>
+      <h3>Policy Brief</h3>
+      <p>Rekomendasi konkret untuk BI: instrumen keuangan paling efektif mendorong swasta. Relevan lintas konteks untuk negara berkembang kepulauan lainnya.</p>
+    </div>
+    <div class="contrib-card l">
+      <div class="ci">🛠️</div>
+      <h3>Toolkit Praktis</h3>
+      <p>Financial modelling toolkit open-access di GitHub — dapat langsung digunakan calon operator UMKM sebagai alat asesmen kelayakan mandiri.</p>
+    </div>
+  </div>
+  <div class="slide-num">11 / 12</div>
+</div>
+
+<!-- SLIDE 12: CLOSING -->
+<div class="slide s-terra">
+  <div class="ey" style="color:rgba(255,255,255,.6)">Call to Action</div>
+  <h2 style="font-size:44px">Saatnya Mengisi<br>Kekosongan.</h2>
+  <p class="sub" style="color:rgba(255,255,255,.7)">Tidak ada yang membangun jaringan SPKLU bermerek di kota menengah Indonesia. First-mover yang masuk sekarang mengunci lokasi premium dengan kontrak eksklusif 5 tahun.</p>
+  <div class="closing-grid">
+    <div class="closing-box"><div class="closing-big">Rp 27–35 jt</div><div class="closing-sub">CAPEX per site<br>via KUR 6%/tahun</div></div>
+    <div class="closing-box"><div class="closing-big">Rp 235 jt</div><div class="closing-sub">Net/bulan<br>50 sites optimistik</div></div>
+    <div class="closing-box"><div class="closing-big">$46/bln</div><div class="closing-sub">Infra cost Phase 1<br>(2,6% dari revenue)</div></div>
+    <div class="closing-box"><div class="closing-big">0</div><div class="closing-sub">Pemain bermerek<br>di kota menengah</div></div>
+  </div>
+  <div style="margin-top:auto;background:rgba(0,0,0,.15);border-radius:10px;padding:14px 18px;font-size:12.5px">
+    <strong>Penelitian ini menyediakan blueprint yang Bank Indonesia butuhkan</strong> untuk mendorong UMKM masuk ke ekosistem energi terbarukan — dengan landasan empiris, model finansial tervalidasi, dan rekomendasi kebijakan yang actionable.
+  </div>
+  <div style="margin-top:16px;font-size:11px;opacity:.55;font-family:var(--mono)">[Nama Peneliti] · [Email] · [Universitas] · Submisi via SPEKTRO: bins.spektro-bi.org/research-fund</div>
+  <div class="slide-num">12 / 12</div>
+</div>
+
+</div><!-- /deck -->
+</body>
+</html>

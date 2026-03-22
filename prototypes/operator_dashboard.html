@@ -1,0 +1,1075 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Maya Charge — Operator Dashboard</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap');
+
+:root {
+  --terra:   #C4562A; --terra2: #D9764A; --terra-l: #EFA882; --terra-p: #F7DDD0;
+  --teal:    #1A8C7A; --teal2:  #24B89E; --teal-l:  #6DDDD0;
+  --earth:   #2C1810; --earth2: #4A2C1E;
+  --gold:    #D4A24C; --gold-l: #F0CC88;
+  --green:   #22C55E; --red: #EF4444; --orange: #F97316; --blue: #3B82F6;
+  --bg:      #F5EDE8; --white: #FFFAF7; --card: #FFFAF7;
+  --muted:   #9A7B6E; --border: #EDD9CF; --dim: #C8A898;
+  --sidebar-w: 230px;
+  --sans: 'Sora', sans-serif;
+  --mono: 'JetBrains Mono', monospace;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+body { font-family: var(--sans); background: var(--bg); color: var(--earth); font-size: 13px; display: flex; overflow: hidden; }
+
+/* ── SIDEBAR ── */
+.sidebar {
+  width: var(--sidebar-w);
+  background: var(--earth);
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  position: relative;
+  overflow: hidden;
+}
+.sidebar::before {
+  content: '';
+  position: absolute;
+  bottom: -60px; right: -60px;
+  width: 200px; height: 200px;
+  background: radial-gradient(circle, rgba(196,86,42,.2) 0%, transparent 65%);
+  pointer-events: none;
+}
+
+.sidebar-brand {
+  padding: 24px 20px 20px;
+  border-bottom: 1px solid rgba(255,255,255,.07);
+  margin-bottom: 8px;
+}
+.sidebar-logo {
+  font-family: var(--sans);
+  font-size: 22px;
+  font-weight: 800;
+  color: white;
+  letter-spacing: -.02em;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.sidebar-logo-dot { width: 8px; height: 8px; background: var(--terra); border-radius: 50%; margin-bottom: 4px; }
+.sidebar-sub { font-size: 10px; color: rgba(255,255,255,.3); letter-spacing: .1em; text-transform: uppercase; margin-top: 2px; }
+
+.nav-section-label {
+  padding: 12px 20px 4px;
+  font-size: 9.5px;
+  color: rgba(255,255,255,.25);
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  font-weight: 600;
+}
+
+.nav-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px;
+  margin: 2px 10px;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all .2s;
+  color: rgba(255,255,255,.5);
+  font-size: 13px;
+  font-weight: 500;
+  position: relative;
+}
+.nav-link:hover { background: rgba(255,255,255,.06); color: rgba(255,255,255,.8); }
+.nav-link.active {
+  background: rgba(196,86,42,.2);
+  color: white;
+  border: 1px solid rgba(196,86,42,.3);
+}
+.nav-link.active::before {
+  content: '';
+  position: absolute;
+  left: -10px;
+  top: 50%; transform: translateY(-50%);
+  width: 3px; height: 20px;
+  background: var(--terra);
+  border-radius: 0 2px 2px 0;
+}
+.nav-icon { font-size: 16px; width: 22px; text-align: center; }
+.nav-badge { margin-left: auto; background: var(--terra); color: white; font-size: 9px; font-weight: 700; padding: 2px 6px; border-radius: 6px; }
+
+.sidebar-footer {
+  margin-top: auto;
+  padding: 16px 10px;
+  border-top: 1px solid rgba(255,255,255,.07);
+}
+.sidebar-user {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  cursor: pointer;
+}
+.sidebar-user:hover { background: rgba(255,255,255,.06); }
+.user-avatar {
+  width: 32px; height: 32px;
+  background: linear-gradient(135deg, var(--terra), var(--terra2));
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px; color: white; font-weight: 700;
+}
+.user-name { font-size: 12px; font-weight: 600; color: rgba(255,255,255,.8); }
+.user-role { font-size: 10px; color: rgba(255,255,255,.3); }
+
+/* ── MAIN CONTENT ── */
+.main { flex: 1; height: 100vh; overflow-y: auto; display: flex; flex-direction: column; }
+.main::-webkit-scrollbar { width: 6px; }
+.main::-webkit-scrollbar-track { background: transparent; }
+.main::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+/* ── TOP BAR ── */
+.topbar {
+  background: var(--white);
+  border-bottom: 1px solid var(--border);
+  padding: 14px 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+.topbar-title { font-size: 17px; font-weight: 700; color: var(--earth); }
+.topbar-right { display: flex; align-items: center; gap: 12px; }
+.topbar-btn {
+  padding: 8px 16px;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  font-family: var(--sans);
+  transition: all .2s;
+}
+.topbar-btn.primary { background: var(--terra); color: white; }
+.topbar-btn.primary:hover { background: var(--terra2); }
+.topbar-btn.ghost { background: var(--bg); color: var(--earth); border: 1.5px solid var(--border); }
+.notif-btn { width: 36px; height: 36px; background: var(--bg); border-radius: 10px; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 16px; position: relative; }
+.notif-dot { position: absolute; top: 7px; right: 7px; width: 7px; height: 7px; background: var(--terra); border-radius: 50%; border: 1.5px solid var(--white); }
+
+/* ── PAGE SECTIONS ── */
+.page { display: none; padding: 24px 28px; flex: 1; }
+.page.active { display: block; }
+
+/* ── KPI CARDS ── */
+.kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 24px; }
+.kpi-card {
+  background: var(--white);
+  border-radius: 18px;
+  padding: 20px;
+  border: 1.5px solid var(--border);
+  position: relative;
+  overflow: hidden;
+  transition: all .2s;
+}
+.kpi-card:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(44,24,16,.08); }
+.kpi-card::after {
+  content: '';
+  position: absolute;
+  top: 0; right: 0;
+  width: 80px; height: 80px;
+  border-radius: 0 18px 0 80px;
+  opacity: .06;
+}
+.kpi-card.terra::after { background: var(--terra); }
+.kpi-card.teal::after  { background: var(--teal); }
+.kpi-card.gold::after  { background: var(--gold); }
+.kpi-card.green::after { background: var(--green); }
+.kpi-icon { font-size: 22px; margin-bottom: 12px; }
+.kpi-value { font-size: 28px; font-weight: 800; color: var(--earth); line-height: 1; margin-bottom: 4px; }
+.kpi-label { font-size: 11px; color: var(--muted); margin-bottom: 8px; }
+.kpi-trend { font-size: 11px; font-weight: 600; display: flex; align-items: center; gap: 4px; }
+.kpi-trend.up   { color: var(--green); }
+.kpi-trend.down { color: var(--red); }
+
+/* ── CHARTS ── */
+.charts-row { display: grid; grid-template-columns: 2fr 1fr; gap: 14px; margin-bottom: 24px; }
+.chart-card { background: var(--white); border-radius: 18px; padding: 20px; border: 1.5px solid var(--border); }
+.chart-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+.chart-title { font-size: 14px; font-weight: 700; color: var(--earth); }
+.chart-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+.chart-tabs { display: flex; gap: 4px; }
+.chart-tab { padding: 5px 12px; border-radius: 8px; font-size: 11px; font-weight: 600; cursor: pointer; transition: all .2s; }
+.chart-tab.active { background: var(--terra); color: white; }
+.chart-tab:not(.active) { color: var(--muted); }
+
+/* SVG bar chart */
+.bar-chart { width: 100%; height: 160px; overflow: visible; }
+.bar-chart .bar { transition: all .3s; cursor: pointer; }
+.bar-chart .bar:hover { opacity: .8; }
+.bar-chart .x-label { font-size: 10px; fill: var(--muted); font-family: var(--sans); }
+.bar-chart .y-label { font-size: 10px; fill: var(--dim); font-family: var(--mono); }
+.grid-line { stroke: var(--border); stroke-width: 1; stroke-dasharray: 4,4; }
+
+/* Donut chart */
+.donut-wrap { display: flex; flex-direction: column; align-items: center; gap: 16px; }
+.donut-svg { width: 140px; height: 140px; }
+.donut-legend { width: 100%; }
+.legend-item { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; font-size: 12px; }
+.legend-dot { width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0; }
+.legend-label { color: var(--muted); flex: 1; }
+.legend-value { font-weight: 700; color: var(--earth); }
+
+/* ── DATA TABLE ── */
+.table-card { background: var(--white); border-radius: 18px; border: 1.5px solid var(--border); overflow: hidden; margin-bottom: 24px; }
+.table-header { padding: 16px 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); }
+.table-header-title { font-size: 14px; font-weight: 700; color: var(--earth); }
+.table-search { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 7px 12px; font-size: 12px; color: var(--earth); font-family: var(--sans); outline: none; width: 200px; }
+.data-table { width: 100%; border-collapse: collapse; }
+.data-table th { background: var(--bg); padding: 10px 16px; text-align: left; font-size: 10px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; border-bottom: 1px solid var(--border); }
+.data-table td { padding: 12px 16px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+.data-table tr:last-child td { border-bottom: none; }
+.data-table tr:hover td { background: var(--bg); }
+.td-name { font-weight: 600; color: var(--earth); }
+.td-mono { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+.td-amount { font-weight: 700; color: var(--terra); }
+
+/* Status badges */
+.badge { display: inline-flex; align-items: center; gap: 4px; font-size: 10px; font-weight: 700; padding: 3px 9px; border-radius: 8px; }
+.badge::before { content: ''; width: 5px; height: 5px; border-radius: 50%; }
+.badge.available { background: rgba(26,140,122,.12); color: var(--teal); }
+.badge.available::before { background: var(--teal); }
+.badge.charging  { background: rgba(196,86,42,.12); color: var(--terra); animation: pulseBadge 2s ease infinite; }
+.badge.charging::before  { background: var(--terra); }
+.badge.offline   { background: rgba(154,123,110,.1); color: var(--muted); }
+.badge.offline::before   { background: var(--muted); }
+.badge.faulted   { background: rgba(239,68,68,.12); color: var(--red); }
+.badge.faulted::before   { background: var(--red); }
+.badge.paid      { background: rgba(34,197,94,.12); color: var(--green); }
+.badge.paid::before      { background: var(--green); }
+.badge.pending   { background: rgba(249,115,22,.12); color: var(--orange); }
+.badge.pending::before   { background: var(--orange); }
+@keyframes pulseBadge { 0%,100%{opacity:1} 50%{opacity:.65} }
+
+/* Action buttons in table */
+.tbl-action { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 5px 10px; font-size: 11px; font-weight: 600; color: var(--earth); cursor: pointer; font-family: var(--sans); transition: all .2s; }
+.tbl-action:hover { background: var(--terra); color: white; border-color: var(--terra); }
+
+/* ── LIVE MAP SECTION ── */
+.live-map-card {
+  background: var(--earth);
+  border-radius: 18px;
+  height: 320px;
+  position: relative;
+  overflow: hidden;
+  margin-bottom: 24px;
+  border: 1.5px solid rgba(255,255,255,.06);
+}
+.live-map-grid {
+  position: absolute; inset: 0;
+  background:
+    linear-gradient(rgba(44,24,16,.9), rgba(44,24,16,.8)),
+    repeating-linear-gradient(0deg, transparent, transparent 29px, rgba(196,86,42,.06) 30px),
+    repeating-linear-gradient(90deg, transparent, transparent 29px, rgba(196,86,42,.06) 30px);
+}
+.live-map-header {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  padding: 16px 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  z-index: 10;
+}
+.live-map-title { font-size: 14px; font-weight: 700; color: white; }
+.live-map-stats { display: flex; gap: 10px; }
+.live-stat { background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.1); border-radius: 10px; padding: 5px 12px; font-size: 11px; color: rgba(255,255,255,.7); }
+.live-stat strong { color: white; font-size: 13px; }
+
+/* Map pins */
+.map-pin {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  cursor: pointer;
+}
+.map-pin-ring {
+  width: 40px; height: 40px;
+  border-radius: 50%;
+  position: relative;
+  display: flex; align-items: center; justify-content: center;
+}
+.map-pin-ring.available { background: rgba(26,140,122,.2); border: 2px solid var(--teal); }
+.map-pin-ring.charging  { background: rgba(196,86,42,.2);  border: 2px solid var(--terra); animation: pingRing 2s ease infinite; }
+.map-pin-ring.offline   { background: rgba(100,100,100,.2); border: 2px solid #666; }
+.map-pin-dot { width: 12px; height: 12px; border-radius: 50%; }
+.map-pin-ring.available .map-pin-dot { background: var(--teal2); }
+.map-pin-ring.charging  .map-pin-dot { background: var(--terra); }
+.map-pin-ring.offline   .map-pin-dot { background: #888; }
+.map-pin-label { position: absolute; bottom: -20px; left: 50%; transform: translateX(-50%); font-size: 9px; font-weight: 600; color: rgba(255,255,255,.6); white-space: nowrap; }
+@keyframes pingRing { 0%,100%{box-shadow:0 0 0 0 rgba(196,86,42,.4)} 50%{box-shadow:0 0 0 8px rgba(196,86,42,0)} }
+
+/* ── SITE CARDS ── */
+.site-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 24px; }
+.site-card { background: var(--white); border-radius: 18px; padding: 18px; border: 1.5px solid var(--border); transition: all .2s; cursor: pointer; }
+.site-card:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(44,24,16,.08); }
+.site-card-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; }
+.site-card-name { font-size: 13px; font-weight: 700; color: var(--earth); }
+.site-card-city { font-size: 11px; color: var(--muted); margin-top: 2px; }
+.site-card-revenue { font-size: 17px; font-weight: 800; color: var(--terra); margin-bottom: 4px; }
+.site-card-sub { font-size: 11px; color: var(--muted); margin-bottom: 12px; }
+.site-card-bar { height: 4px; background: var(--bg); border-radius: 2px; overflow: hidden; margin-bottom: 10px; }
+.site-card-bar-fill { height: 100%; background: linear-gradient(to right, var(--teal), var(--teal2)); border-radius: 2px; }
+.site-card-meta { display: flex; justify-content: space-between; }
+.sc-meta-item { text-align: center; }
+.sc-meta-val { font-size: 13px; font-weight: 700; color: var(--earth); }
+.sc-meta-label { font-size: 10px; color: var(--muted); }
+
+/* ── ANALYTICS PAGE ── */
+.analytics-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 24px; }
+.a-card { background: var(--white); border-radius: 18px; padding: 20px; border: 1.5px solid var(--border); }
+.a-card-title { font-size: 13px; font-weight: 700; color: var(--earth); margin-bottom: 4px; }
+.a-card-val { font-size: 32px; font-weight: 800; color: var(--earth); line-height: 1; margin-bottom: 4px; }
+.a-card-trend { font-size: 12px; color: var(--green); font-weight: 600; }
+
+/* Line chart */
+.line-chart { width: 100%; height: 120px; overflow: visible; }
+
+/* ── HOST TABLE ── */
+.host-card { background: var(--white); border-radius: 18px; padding: 18px; border: 1.5px solid var(--border); margin-bottom: 12px; display: flex; align-items: center; gap: 14px; transition: all .2s; cursor: pointer; }
+.host-card:hover { border-color: var(--terra-l); }
+.host-avatar { width: 44px; height: 44px; border-radius: 14px; background: var(--terra-p); display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; }
+.host-info { flex: 1; }
+.host-name { font-size: 13px; font-weight: 700; color: var(--earth); }
+.host-site { font-size: 11px; color: var(--muted); }
+.host-stats { display: flex; gap: 20px; }
+.host-stat { text-align: right; }
+.host-stat-val { font-size: 14px; font-weight: 700; color: var(--earth); }
+.host-stat-label { font-size: 10px; color: var(--muted); }
+.host-payout-badge { background: rgba(34,197,94,.1); color: var(--green); border: 1px solid rgba(34,197,94,.2); border-radius: 8px; padding: 4px 10px; font-size: 11px; font-weight: 600; }
+</style>
+</head>
+<body>
+
+<!-- ── SIDEBAR ── -->
+<aside class="sidebar">
+  <div class="sidebar-brand">
+    <div class="sidebar-logo">
+      <span style="color:var(--terra)">M</span>aya
+      <div class="sidebar-logo-dot"></div>
+    </div>
+    <div class="sidebar-sub">Charge · Operator Panel</div>
+  </div>
+
+  <div class="nav-section-label">Utama</div>
+  <div class="nav-link active" onclick="showPage('overview', this)">
+    <span class="nav-icon">📊</span> Overview
+  </div>
+  <div class="nav-link" onclick="showPage('live', this)">
+    <span class="nav-icon">🗺</span> Peta Live
+    <span class="nav-badge">12</span>
+  </div>
+
+  <div class="nav-section-label">Operasional</div>
+  <div class="nav-link" onclick="showPage('sites', this)">
+    <span class="nav-icon">📍</span> Lokasi & Charger
+  </div>
+  <div class="nav-link" onclick="showPage('sessions', this)">
+    <span class="nav-icon">⚡</span> Sesi Pengisian
+    <span class="nav-badge" style="background:var(--teal)">3</span>
+  </div>
+  <div class="nav-link" onclick="showPage('hosts', this)">
+    <span class="nav-icon">🤝</span> Mitra Host
+  </div>
+
+  <div class="nav-section-label">Keuangan</div>
+  <div class="nav-link" onclick="showPage('analytics', this)">
+    <span class="nav-icon">📈</span> Analitik
+  </div>
+  <div class="nav-link" onclick="showPage('overview', this)">
+    <span class="nav-icon">💸</span> Pembayaran
+  </div>
+
+  <div class="sidebar-footer">
+    <div class="sidebar-user">
+      <div class="user-avatar">AR</div>
+      <div>
+        <div class="user-name">Ahmad Ridwan</div>
+        <div class="user-role">Operator · Magelang</div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- ── MAIN ── -->
+<main class="main">
+
+  <!-- TOP BAR -->
+  <div class="topbar">
+    <div>
+      <div class="topbar-title" id="topbar-title">Overview</div>
+    </div>
+    <div class="topbar-right">
+      <button class="topbar-btn ghost">↓ Export CSV</button>
+      <button class="topbar-btn primary" onclick="alert('Tambah lokasi baru')">+ Tambah Lokasi</button>
+      <div class="notif-btn">🔔<div class="notif-dot"></div></div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════
+       PAGE: OVERVIEW
+  ═══════════════════════════════ -->
+  <div class="page active" id="page-overview">
+
+    <!-- KPI Cards -->
+    <div class="kpi-grid">
+      <div class="kpi-card terra">
+        <div class="kpi-icon">💰</div>
+        <div class="kpi-value">Rp 4,7 jt</div>
+        <div class="kpi-label">Pendapatan Bulan Ini</div>
+        <div class="kpi-trend up">↑ 23% vs bulan lalu</div>
+      </div>
+      <div class="kpi-card teal">
+        <div class="kpi-icon">⚡</div>
+        <div class="kpi-value">1.891 kWh</div>
+        <div class="kpi-label">Energi Tersalurkan</div>
+        <div class="kpi-trend up">↑ 18% vs bulan lalu</div>
+      </div>
+      <div class="kpi-card gold">
+        <div class="kpi-icon">🔋</div>
+        <div class="kpi-value">189 sesi</div>
+        <div class="kpi-label">Total Sesi Pengisian</div>
+        <div class="kpi-trend up">↑ 31 sesi baru minggu ini</div>
+      </div>
+      <div class="kpi-card green">
+        <div class="kpi-icon">📍</div>
+        <div class="kpi-value">4 / 5</div>
+        <div class="kpi-label">Charger Online</div>
+        <div class="kpi-trend down">↓ 1 charger offline</div>
+      </div>
+    </div>
+
+    <!-- Charts -->
+    <div class="charts-row">
+      <!-- Revenue bar chart -->
+      <div class="chart-card">
+        <div class="chart-header">
+          <div>
+            <div class="chart-title">Pendapatan Harian</div>
+            <div class="chart-sub">Maret 2026 · Semua lokasi</div>
+          </div>
+          <div class="chart-tabs">
+            <div class="chart-tab active">7H</div>
+            <div class="chart-tab">30H</div>
+            <div class="chart-tab">3B</div>
+          </div>
+        </div>
+
+        <svg class="bar-chart" viewBox="0 0 520 160" preserveAspectRatio="none">
+          <!-- Grid lines -->
+          <line class="grid-line" x1="0" y1="30" x2="520" y2="30"/>
+          <line class="grid-line" x1="0" y1="70" x2="520" y2="70"/>
+          <line class="grid-line" x1="0" y1="110" x2="520" y2="110"/>
+          <!-- Y labels -->
+          <text class="y-label" x="0" y="28">500rb</text>
+          <text class="y-label" x="0" y="68">300rb</text>
+          <text class="y-label" x="0" y="108">100rb</text>
+
+          <!-- Bars (daily revenue, last 7 days) -->
+          <rect class="bar" x="60"  y="80"  width="40" height="70"  rx="6" fill="var(--terra-l)"/>
+          <rect class="bar" x="120" y="60"  width="40" height="90"  rx="6" fill="var(--terra-l)"/>
+          <rect class="bar" x="180" y="40"  width="40" height="110" rx="6" fill="var(--terra-l)"/>
+          <rect class="bar" x="240" y="55"  width="40" height="95"  rx="6" fill="var(--terra-l)"/>
+          <rect class="bar" x="300" y="30"  width="40" height="120" rx="6" fill="var(--terra)"/>
+          <rect class="bar" x="360" y="45"  width="40" height="105" rx="6" fill="var(--terra-l)"/>
+          <rect class="bar" x="420" y="20"  width="40" height="130" rx="6" fill="var(--terra)" opacity=".9"/>
+
+          <!-- X labels -->
+          <text class="x-label" x="80"  y="155" text-anchor="middle">Sn</text>
+          <text class="x-label" x="140" y="155" text-anchor="middle">Sl</text>
+          <text class="x-label" x="200" y="155" text-anchor="middle">Rb</text>
+          <text class="x-label" x="260" y="155" text-anchor="middle">Km</text>
+          <text class="x-label" x="320" y="155" text-anchor="middle">Jm</text>
+          <text class="x-label" x="380" y="155" text-anchor="middle">Sb</text>
+          <text class="x-label" x="440" y="155" text-anchor="middle">Mg</text>
+
+          <!-- Value labels on bars -->
+          <text x="80"  y="74"  text-anchor="middle" font-size="9" fill="var(--muted)" font-family="var(--mono)">205rb</text>
+          <text x="140" y="54"  text-anchor="middle" font-size="9" fill="var(--muted)" font-family="var(--mono)">285rb</text>
+          <text x="200" y="34"  text-anchor="middle" font-size="9" fill="var(--muted)" font-family="var(--mono)">370rb</text>
+          <text x="260" y="49"  text-anchor="middle" font-size="9" fill="var(--muted)" font-family="var(--mono)">310rb</text>
+          <text x="320" y="24"  text-anchor="middle" font-size="9" fill="var(--terra)" font-family="var(--mono)" font-weight="700">480rb</text>
+          <text x="380" y="39"  text-anchor="middle" font-size="9" fill="var(--muted)" font-family="var(--mono)">340rb</text>
+          <text x="440" y="14"  text-anchor="middle" font-size="9" fill="var(--terra)" font-family="var(--mono)" font-weight="700">520rb</text>
+        </svg>
+      </div>
+
+      <!-- Donut: payment methods -->
+      <div class="chart-card">
+        <div class="chart-header">
+          <div>
+            <div class="chart-title">Metode Bayar</div>
+            <div class="chart-sub">Bulan ini</div>
+          </div>
+        </div>
+        <div class="donut-wrap">
+          <svg class="donut-svg" viewBox="0 0 140 140">
+            <circle cx="70" cy="70" r="50" fill="none" stroke="var(--border)" stroke-width="22"/>
+            <!-- Wallet: 42% = 132deg -->
+            <circle cx="70" cy="70" r="50" fill="none" stroke="var(--terra)" stroke-width="22"
+              stroke-dasharray="131 183" stroke-dashoffset="0" transform="rotate(-90 70 70)"/>
+            <!-- QRIS: 28% = 88deg -->
+            <circle cx="70" cy="70" r="50" fill="none" stroke="var(--teal)" stroke-width="22"
+              stroke-dasharray="88 226" stroke-dashoffset="-131" transform="rotate(-90 70 70)"/>
+            <!-- GoPay: 18% -->
+            <circle cx="70" cy="70" r="50" fill="none" stroke="var(--gold)" stroke-width="22"
+              stroke-dasharray="57 257" stroke-dashoffset="-219" transform="rotate(-90 70 70)"/>
+            <!-- Others: 12% -->
+            <circle cx="70" cy="70" r="50" fill="none" stroke="var(--border)" stroke-width="22"
+              stroke-dasharray="38 276" stroke-dashoffset="-276" transform="rotate(-90 70 70)"/>
+            <text x="70" y="66" text-anchor="middle" font-size="18" font-weight="800" fill="var(--earth)" font-family="var(--sans)">189</text>
+            <text x="70" y="80" text-anchor="middle" font-size="10" fill="var(--muted)" font-family="var(--sans)">sesi</text>
+          </svg>
+          <div class="donut-legend">
+            <div class="legend-item"><div class="legend-dot" style="background:var(--terra)"></div><span class="legend-label">Maya Wallet</span><span class="legend-value">42%</span></div>
+            <div class="legend-item"><div class="legend-dot" style="background:var(--teal)"></div><span class="legend-label">QRIS</span><span class="legend-value">28%</span></div>
+            <div class="legend-item"><div class="legend-dot" style="background:var(--gold)"></div><span class="legend-label">GoPay/OVO</span><span class="legend-value">18%</span></div>
+            <div class="legend-item"><div class="legend-dot" style="background:var(--border)"></div><span class="legend-label">Lainnya</span><span class="legend-value">12%</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recent sessions table -->
+    <div class="table-card">
+      <div class="table-header">
+        <div class="table-header-title">Sesi Terbaru</div>
+        <input class="table-search" placeholder="🔍 Cari sesi..." />
+      </div>
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>ID Transaksi</th>
+            <th>Pengguna</th>
+            <th>Lokasi</th>
+            <th>Energi</th>
+            <th>Durasi</th>
+            <th>Jumlah</th>
+            <th>Status</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="td-mono">MC-10842</td>
+            <td class="td-name">Ahmad Rizki</td>
+            <td>Parkir UMY · A1</td>
+            <td class="td-mono">3.47 kWh</td>
+            <td class="td-mono">28m 14s</td>
+            <td class="td-amount">Rp 8.675</td>
+            <td><span class="badge charging">● Berlangsung</span></td>
+            <td><button class="tbl-action" onclick="alert('Hentikan sesi MC-10842')">Stop</button></td>
+          </tr>
+          <tr>
+            <td class="td-mono">MC-10841</td>
+            <td class="td-name">Siti Rahayu</td>
+            <td>Hotel Aston · B2</td>
+            <td class="td-mono">5.20 kWh</td>
+            <td class="td-mono">44m 02s</td>
+            <td class="td-amount">Rp 13.000</td>
+            <td><span class="badge paid">✓ Selesai</span></td>
+            <td><button class="tbl-action">Detail</button></td>
+          </tr>
+          <tr>
+            <td class="td-mono">MC-10840</td>
+            <td class="td-name">Budi Santoso</td>
+            <td>Carefour MGL · A1</td>
+            <td class="td-mono">2.10 kWh</td>
+            <td class="td-mono">17m 45s</td>
+            <td class="td-amount">Rp 5.250</td>
+            <td><span class="badge paid">✓ Selesai</span></td>
+            <td><button class="tbl-action">Detail</button></td>
+          </tr>
+          <tr>
+            <td class="td-mono">MC-10839</td>
+            <td class="td-name">Dewi Kusuma</td>
+            <td>RS PKU · C1</td>
+            <td class="td-mono">6.80 kWh</td>
+            <td class="td-mono">58m 10s</td>
+            <td class="td-amount">Rp 17.000</td>
+            <td><span class="badge paid">✓ Selesai</span></td>
+            <td><button class="tbl-action">Detail</button></td>
+          </tr>
+          <tr>
+            <td class="td-mono">MC-10838</td>
+            <td class="td-name">Reza Fauzi</td>
+            <td>Parkir UMY · A2</td>
+            <td class="td-mono">—</td>
+            <td class="td-mono">—</td>
+            <td class="td-amount">—</td>
+            <td><span class="badge faulted">✕ Gagal</span></td>
+            <td><button class="tbl-action">Detail</button></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+
+  <!-- ═══════════════════════════════
+       PAGE: LIVE MAP
+  ═══════════════════════════════ -->
+  <div class="page" id="page-live">
+    <div class="live-map-card">
+      <div class="live-map-grid"></div>
+      <div class="live-map-header">
+        <div class="live-map-title">🔴 Live — 5 Charger</div>
+        <div class="live-map-stats">
+          <div class="live-stat">Aktif: <strong>3</strong></div>
+          <div class="live-stat">Tersedia: <strong>1</strong></div>
+          <div class="live-stat">Offline: <strong>1</strong></div>
+        </div>
+      </div>
+
+      <!-- Map pins -->
+      <div class="map-pin" style="top:38%;left:30%">
+        <div class="map-pin-ring charging">
+          <div class="map-pin-dot"></div>
+        </div>
+        <div class="map-pin-label">UMY A1</div>
+      </div>
+      <div class="map-pin" style="top:28%;left:55%">
+        <div class="map-pin-ring charging">
+          <div class="map-pin-dot"></div>
+        </div>
+        <div class="map-pin-label">Aston B2</div>
+      </div>
+      <div class="map-pin" style="top:60%;left:40%">
+        <div class="map-pin-ring available">
+          <div class="map-pin-dot"></div>
+        </div>
+        <div class="map-pin-label">Carefour A1</div>
+      </div>
+      <div class="map-pin" style="top:45%;left:70%">
+        <div class="map-pin-ring charging">
+          <div class="map-pin-dot"></div>
+        </div>
+        <div class="map-pin-label">PKU C1</div>
+      </div>
+      <div class="map-pin" style="top:72%;left:62%">
+        <div class="map-pin-ring offline">
+          <div class="map-pin-dot"></div>
+        </div>
+        <div class="map-pin-label">UMY A2</div>
+      </div>
+    </div>
+
+    <!-- Live status table -->
+    <div class="table-card">
+      <div class="table-header">
+        <div class="table-header-title">Status Real-time</div>
+        <div style="font-family:var(--mono);font-size:11px;color:var(--muted)">Update: setiap 30 detik</div>
+      </div>
+      <table class="data-table">
+        <thead>
+          <tr><th>Charger ID</th><th>Lokasi</th><th>Status</th><th>Pengguna</th><th>kWh Saat Ini</th><th>Heartbeat</th><th>Aksi</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="td-mono">MC-MGL-001</td>
+            <td>Parkir UMY · A1</td>
+            <td><span class="badge charging">● Mengisi</span></td>
+            <td class="td-name">Ahmad Rizki</td>
+            <td class="td-mono" style="color:var(--teal)">3.47 kWh</td>
+            <td class="td-mono">5 dtk lalu</td>
+            <td><button class="tbl-action" style="color:var(--red);border-color:rgba(239,68,68,.3)" onclick="alert('Remote stop MC-MGL-001')">Stop</button></td>
+          </tr>
+          <tr>
+            <td class="td-mono">MC-MGL-002</td>
+            <td>Hotel Aston · B2</td>
+            <td><span class="badge charging">● Mengisi</span></td>
+            <td class="td-name">Siti Rahayu</td>
+            <td class="td-mono" style="color:var(--teal)">1.82 kWh</td>
+            <td class="td-mono">12 dtk lalu</td>
+            <td><button class="tbl-action" style="color:var(--red);border-color:rgba(239,68,68,.3)">Stop</button></td>
+          </tr>
+          <tr>
+            <td class="td-mono">MC-MGL-003</td>
+            <td>Carefour MGL · A1</td>
+            <td><span class="badge available">● Tersedia</span></td>
+            <td style="color:var(--muted)">—</td>
+            <td style="color:var(--muted)">—</td>
+            <td class="td-mono">8 dtk lalu</td>
+            <td><button class="tbl-action">Detail</button></td>
+          </tr>
+          <tr>
+            <td class="td-mono">MC-MGL-004</td>
+            <td>RS PKU · C1</td>
+            <td><span class="badge charging">● Mengisi</span></td>
+            <td class="td-name">Dewi Kusuma</td>
+            <td class="td-mono" style="color:var(--teal)">5.10 kWh</td>
+            <td class="td-mono">3 dtk lalu</td>
+            <td><button class="tbl-action" style="color:var(--red);border-color:rgba(239,68,68,.3)">Stop</button></td>
+          </tr>
+          <tr>
+            <td class="td-mono">MC-MGL-005</td>
+            <td>Parkir UMY · A2</td>
+            <td><span class="badge offline">● Offline</span></td>
+            <td style="color:var(--muted)">—</td>
+            <td style="color:var(--muted)">—</td>
+            <td class="td-mono" style="color:var(--red)">14 mnt lalu</td>
+            <td><button class="tbl-action" onclick="alert('Reset charger MC-MGL-005')">Reset</button></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════
+       PAGE: SITES
+  ═══════════════════════════════ -->
+  <div class="page" id="page-sites">
+    <div class="site-grid">
+      <div class="site-card" onclick="alert('Detail: Parkir UMY')">
+        <div class="site-card-top">
+          <div>
+            <div class="site-card-name">Parkir UMY</div>
+            <div class="site-card-city">📍 Magelang, Jawa Tengah</div>
+          </div>
+          <span class="badge available">Aktif</span>
+        </div>
+        <div class="site-card-revenue">Rp 1.840.000</div>
+        <div class="site-card-sub">pendapatan bulan ini · 68% utilisasi</div>
+        <div class="site-card-bar"><div class="site-card-bar-fill" style="width:68%"></div></div>
+        <div class="site-card-meta">
+          <div class="sc-meta-item"><div class="sc-meta-val">2</div><div class="sc-meta-label">Charger</div></div>
+          <div class="sc-meta-item"><div class="sc-meta-val">84</div><div class="sc-meta-label">Sesi</div></div>
+          <div class="sc-meta-item"><div class="sc-meta-val">7.4 kW</div><div class="sc-meta-label">Daya</div></div>
+        </div>
+      </div>
+
+      <div class="site-card" onclick="alert('Detail: Hotel Aston')">
+        <div class="site-card-top">
+          <div>
+            <div class="site-card-name">Hotel Aston Magelang</div>
+            <div class="site-card-city">📍 Magelang, Jawa Tengah</div>
+          </div>
+          <span class="badge charging">Terpakai</span>
+        </div>
+        <div class="site-card-revenue">Rp 1.120.000</div>
+        <div class="site-card-sub">pendapatan bulan ini · 55% utilisasi</div>
+        <div class="site-card-bar"><div class="site-card-bar-fill" style="width:55%"></div></div>
+        <div class="site-card-meta">
+          <div class="sc-meta-item"><div class="sc-meta-val">1</div><div class="sc-meta-label">Charger</div></div>
+          <div class="sc-meta-item"><div class="sc-meta-val">51</div><div class="sc-meta-label">Sesi</div></div>
+          <div class="sc-meta-item"><div class="sc-meta-val">7.4 kW</div><div class="sc-meta-label">Daya</div></div>
+        </div>
+      </div>
+
+      <div class="site-card" onclick="alert('Detail: Carefour')">
+        <div class="site-card-top">
+          <div>
+            <div class="site-card-name">Carefour Magelang</div>
+            <div class="site-card-city">📍 Magelang, Jawa Tengah</div>
+          </div>
+          <span class="badge available">Aktif</span>
+        </div>
+        <div class="site-card-revenue">Rp 890.000</div>
+        <div class="site-card-sub">pendapatan bulan ini · 42% utilisasi</div>
+        <div class="site-card-bar"><div class="site-card-bar-fill" style="width:42%"></div></div>
+        <div class="site-card-meta">
+          <div class="sc-meta-item"><div class="sc-meta-val">1</div><div class="sc-meta-label">Charger</div></div>
+          <div class="sc-meta-item"><div class="sc-meta-val">37</div><div class="sc-meta-label">Sesi</div></div>
+          <div class="sc-meta-item"><div class="sc-meta-val">7.4 kW</div><div class="sc-meta-label">Daya</div></div>
+        </div>
+      </div>
+
+      <div class="site-card">
+        <div class="site-card-top">
+          <div>
+            <div class="site-card-name">RS PKU Muhammadiyah</div>
+            <div class="site-card-city">📍 Magelang, Jawa Tengah</div>
+          </div>
+          <span class="badge charging">Terpakai</span>
+        </div>
+        <div class="site-card-revenue">Rp 640.000</div>
+        <div class="site-card-sub">pendapatan bulan ini · 38% utilisasi</div>
+        <div class="site-card-bar"><div class="site-card-bar-fill" style="width:38%"></div></div>
+        <div class="site-card-meta">
+          <div class="sc-meta-item"><div class="sc-meta-val">1</div><div class="sc-meta-label">Charger</div></div>
+          <div class="sc-meta-item"><div class="sc-meta-val">17</div><div class="sc-meta-label">Sesi</div></div>
+          <div class="sc-meta-item"><div class="sc-meta-val">7.4 kW</div><div class="sc-meta-label">Daya</div></div>
+        </div>
+      </div>
+
+      <!-- Add new site card -->
+      <div class="site-card" style="border-style:dashed;display:flex;align-items:center;justify-content:center;cursor:pointer;min-height:180px" onclick="alert('Tambah lokasi baru')">
+        <div style="text-align:center;color:var(--muted)">
+          <div style="font-size:28px;margin-bottom:8px">+</div>
+          <div style="font-size:13px;font-weight:600">Tambah Lokasi</div>
+          <div style="font-size:11px;margin-top:4px">Daftarkan host baru</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════
+       PAGE: SESSIONS
+  ═══════════════════════════════ -->
+  <div class="page" id="page-sessions">
+    <div class="table-card">
+      <div class="table-header">
+        <div class="table-header-title">Semua Sesi Pengisian</div>
+        <input class="table-search" placeholder="🔍 Cari ID / pengguna..."/>
+      </div>
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>ID</th><th>Pengguna</th><th>Lokasi</th>
+            <th>Mulai</th><th>Durasi</th><th>Energi</th>
+            <th>Jumlah</th><th>Bayar</th><th>Status</th><th></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="td-mono">MC-10842</td>
+            <td class="td-name">Ahmad Rizki</td>
+            <td>UMY · A1</td>
+            <td class="td-mono">09:15</td>
+            <td class="td-mono">28m</td>
+            <td class="td-mono">3.47 kWh</td>
+            <td class="td-amount">Rp 8.675</td>
+            <td>Wallet</td>
+            <td><span class="badge charging">Berlangsung</span></td>
+            <td><button class="tbl-action">Stop</button></td>
+          </tr>
+          <tr>
+            <td class="td-mono">MC-10841</td>
+            <td class="td-name">Siti Rahayu</td>
+            <td>Aston · B2</td>
+            <td class="td-mono">Kemarin 14:32</td>
+            <td class="td-mono">44m</td>
+            <td class="td-mono">5.20 kWh</td>
+            <td class="td-amount">Rp 13.000</td>
+            <td>QRIS</td>
+            <td><span class="badge paid">Selesai</span></td>
+            <td><button class="tbl-action">Detail</button></td>
+          </tr>
+          <tr>
+            <td class="td-mono">MC-10840</td>
+            <td class="td-name">Budi Santoso</td>
+            <td>Carefour · A1</td>
+            <td class="td-mono">20 Mar 11:00</td>
+            <td class="td-mono">17m</td>
+            <td class="td-mono">2.10 kWh</td>
+            <td class="td-amount">Rp 5.250</td>
+            <td>GoPay</td>
+            <td><span class="badge paid">Selesai</span></td>
+            <td><button class="tbl-action">Detail</button></td>
+          </tr>
+          <tr>
+            <td class="td-mono">MC-10839</td>
+            <td class="td-name">Dewi Kusuma</td>
+            <td>PKU · C1</td>
+            <td class="td-mono">18 Mar 08:45</td>
+            <td class="td-mono">58m</td>
+            <td class="td-mono">6.80 kWh</td>
+            <td class="td-amount">Rp 17.000</td>
+            <td>Wallet</td>
+            <td><span class="badge paid">Selesai</span></td>
+            <td><button class="tbl-action">Detail</button></td>
+          </tr>
+          <tr>
+            <td class="td-mono">MC-10838</td>
+            <td class="td-name">Reza Fauzi</td>
+            <td>UMY · A2</td>
+            <td class="td-mono">18 Mar 07:30</td>
+            <td class="td-mono">—</td>
+            <td class="td-mono">—</td>
+            <td class="td-amount">—</td>
+            <td>—</td>
+            <td><span class="badge faulted">Gagal</span></td>
+            <td><button class="tbl-action">Detail</button></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════
+       PAGE: ANALYTICS
+  ═══════════════════════════════ -->
+  <div class="page" id="page-analytics">
+    <div class="analytics-grid">
+      <div class="a-card">
+        <div class="a-card-title">Total Pendapatan</div>
+        <div class="a-card-val" style="color:var(--terra)">Rp 4.700.000</div>
+        <div class="a-card-trend">↑ +23% vs bulan lalu</div>
+        <svg class="line-chart" viewBox="0 0 300 80" style="margin-top:14px">
+          <polyline points="0,60 40,50 80,35 120,40 160,20 200,25 240,10 300,15"
+            fill="none" stroke="var(--terra)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <polyline points="0,60 40,50 80,35 120,40 160,20 200,25 240,10 300,15 300,80 0,80"
+            fill="url(#chartFill)" stroke="none"/>
+          <defs>
+            <linearGradient id="chartFill" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="var(--terra)" stop-opacity="0.15"/>
+              <stop offset="100%" stop-color="var(--terra)" stop-opacity="0"/>
+            </linearGradient>
+          </defs>
+        </svg>
+      </div>
+      <div class="a-card">
+        <div class="a-card-title">Energi Tersalurkan</div>
+        <div class="a-card-val" style="color:var(--teal)">1.891 kWh</div>
+        <div class="a-card-trend">↑ +18% vs bulan lalu</div>
+        <svg class="line-chart" viewBox="0 0 300 80" style="margin-top:14px">
+          <polyline points="0,65 40,55 80,45 120,50 160,30 200,35 240,15 300,20"
+            fill="none" stroke="var(--teal)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <polyline points="0,65 40,55 80,45 120,50 160,30 200,35 240,15 300,20 300,80 0,80"
+            fill="url(#chartFillT)" stroke="none"/>
+          <defs>
+            <linearGradient id="chartFillT" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="var(--teal)" stop-opacity="0.15"/>
+              <stop offset="100%" stop-color="var(--teal)" stop-opacity="0"/>
+            </linearGradient>
+          </defs>
+        </svg>
+      </div>
+      <div class="a-card">
+        <div class="a-card-title">Net Operator (bulan ini)</div>
+        <div class="a-card-val">Rp 3.384.000</div>
+        <div class="a-card-trend" style="color:var(--muted)">Setelah platform fee (10%) + host share (20%)</div>
+        <div style="margin-top:14px;padding:12px;background:var(--bg);border-radius:12px;font-family:var(--mono);font-size:11px">
+          <div style="display:flex;justify-content:space-between;margin-bottom:6px"><span style="color:var(--muted)">Gross Revenue</span><span>Rp 4.700.000</span></div>
+          <div style="display:flex;justify-content:space-between;margin-bottom:6px"><span style="color:var(--muted)">Platform Fee (10%)</span><span style="color:var(--red)">- Rp 470.000</span></div>
+          <div style="display:flex;justify-content:space-between;margin-bottom:6px"><span style="color:var(--muted)">Host Share (20%)</span><span style="color:var(--orange)">- Rp 846.000</span></div>
+          <div style="display:flex;justify-content:space-between;padding-top:6px;border-top:1px solid var(--border)"><span style="font-weight:700">Operator Net</span><span style="color:var(--terra);font-weight:700">Rp 3.384.000</span></div>
+        </div>
+      </div>
+      <div class="a-card">
+        <div class="a-card-title">Utilisasi Rata-rata</div>
+        <div class="a-card-val" style="color:var(--gold)">51%</div>
+        <div class="a-card-trend" style="color:var(--muted)">Target: 65% untuk payback optimal</div>
+        <div style="margin-top:14px">
+          <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-bottom:4px"><span>Parkir UMY</span><span style="color:var(--earth);font-weight:700">68%</span></div>
+          <div style="height:6px;background:var(--bg);border-radius:3px;margin-bottom:8px"><div style="width:68%;height:100%;background:var(--teal);border-radius:3px"></div></div>
+          <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-bottom:4px"><span>Hotel Aston</span><span style="color:var(--earth);font-weight:700">55%</span></div>
+          <div style="height:6px;background:var(--bg);border-radius:3px;margin-bottom:8px"><div style="width:55%;height:100%;background:var(--teal);border-radius:3px"></div></div>
+          <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-bottom:4px"><span>Carefour MGL</span><span style="color:var(--earth);font-weight:700">42%</span></div>
+          <div style="height:6px;background:var(--bg);border-radius:3px;margin-bottom:8px"><div style="width:42%;height:100%;background:var(--terra-l);border-radius:3px"></div></div>
+          <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-bottom:4px"><span>RS PKU</span><span style="color:var(--earth);font-weight:700">38%</span></div>
+          <div style="height:6px;background:var(--bg);border-radius:3px"><div style="width:38%;height:100%;background:var(--terra-l);border-radius:3px"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════
+       PAGE: HOSTS
+  ═══════════════════════════════ -->
+  <div class="page" id="page-hosts">
+    <div style="margin-bottom:20px;display:flex;justify-content:space-between;align-items:center">
+      <div>
+        <div style="font-size:15px;font-weight:700;color:var(--earth)">Mitra Host</div>
+        <div style="font-size:12px;color:var(--muted);margin-top:2px">4 host aktif · Pembayaran berikutnya: 1 Apr 2026</div>
+      </div>
+      <button class="topbar-btn primary" onclick="alert('Proses pembayaran bulan ini')">💸 Bayar Semua Host</button>
+    </div>
+
+    <div class="host-card">
+      <div class="host-avatar">🏛</div>
+      <div class="host-info">
+        <div class="host-name">Universitas Muhammadiyah Yogyakarta</div>
+        <div class="host-site">Parkir UMY · 2 charger · Kontrak s.d. Des 2028</div>
+      </div>
+      <div class="host-stats">
+        <div class="host-stat">
+          <div class="host-stat-val">Rp 294.400</div>
+          <div class="host-stat-label">Host share bulan ini</div>
+        </div>
+        <div class="host-stat">
+          <div class="host-stat-val">20%</div>
+          <div class="host-stat-label">Share rate</div>
+        </div>
+      </div>
+      <span class="host-payout-badge">✓ Dibayar</span>
+    </div>
+
+    <div class="host-card">
+      <div class="host-avatar">🏨</div>
+      <div class="host-info">
+        <div class="host-name">PT Aston Internasional Magelang</div>
+        <div class="host-site">Hotel Aston · 1 charger · Kontrak s.d. Jun 2027</div>
+      </div>
+      <div class="host-stats">
+        <div class="host-stat">
+          <div class="host-stat-val">Rp 179.200</div>
+          <div class="host-stat-label">Host share bulan ini</div>
+        </div>
+        <div class="host-stat">
+          <div class="host-stat-val">20%</div>
+          <div class="host-stat-label">Share rate</div>
+        </div>
+      </div>
+      <span class="host-payout-badge" style="background:rgba(249,115,22,.1);color:var(--orange);border-color:rgba(249,115,22,.2)">⏳ Pending</span>
+    </div>
+
+    <div class="host-card">
+      <div class="host-avatar">🛒</div>
+      <div class="host-info">
+        <div class="host-name">PT Sumber Alfaria Trijaya (Carefour)</div>
+        <div class="host-site">Carefour MGL · 1 charger · Kontrak s.d. Mar 2027</div>
+      </div>
+      <div class="host-stats">
+        <div class="host-stat">
+          <div class="host-stat-val">Rp 142.400</div>
+          <div class="host-stat-label">Host share bulan ini</div>
+        </div>
+        <div class="host-stat">
+          <div class="host-stat-val">20%</div>
+          <div class="host-stat-label">Share rate</div>
+        </div>
+      </div>
+      <span class="host-payout-badge" style="background:rgba(249,115,22,.1);color:var(--orange);border-color:rgba(249,115,22,.2)">⏳ Pending</span>
+    </div>
+
+    <div class="host-card">
+      <div class="host-avatar">🏥</div>
+      <div class="host-info">
+        <div class="host-name">RS PKU Muhammadiyah Magelang</div>
+        <div class="host-site">RS PKU MGL · 1 charger · Kontrak s.d. Sep 2027</div>
+      </div>
+      <div class="host-stats">
+        <div class="host-stat">
+          <div class="host-stat-val">Rp 102.400</div>
+          <div class="host-stat-label">Host share bulan ini</div>
+        </div>
+        <div class="host-stat">
+          <div class="host-stat-val">20%</div>
+          <div class="host-stat-label">Share rate</div>
+        </div>
+      </div>
+      <span class="host-payout-badge" style="background:rgba(249,115,22,.1);color:var(--orange);border-color:rgba(249,115,22,.2)">⏳ Pending</span>
+    </div>
+  </div>
+
+</main>
+
+<script>
+const pages = { overview:'Overview', live:'Peta Live', sites:'Lokasi & Charger', sessions:'Sesi Pengisian', analytics:'Analitik', hosts:'Mitra Host' };
+
+function showPage(id, navEl) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  document.getElementById('topbar-title').textContent = pages[id] || id;
+  document.querySelectorAll('.nav-link').forEach(n => n.classList.remove('active'));
+  if (navEl) navEl.classList.add('active');
+}
+</script>
+</body>
+</html>

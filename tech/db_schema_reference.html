@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Maya Charge — Database Schema v2.0</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=DM+Sans:wght@300;400;500;600;700&display=swap');
+
+:root {
+  --bg:      #080b12;
+  --s1:      #0d1018;
+  --s2:      #111620;
+  --s3:      #171d2b;
+  --border:  #1e2840;
+  --border2: #273352;
+  --terra:   #C4562A;
+  --teal:    #1A8C7A;
+  --teal2:   #24B89E;
+  --gold:    #D4A24C;
+  --green:   #22c55e;
+  --red:     #ef4444;
+  --orange:  #f97316;
+  --blue:    #3b82f6;
+  --purple:  #a855f7;
+  --text:    #e2e8f2;
+  --muted:   #64748b;
+  --dim:     #334155;
+  --mono: 'JetBrains Mono', monospace;
+  --sans: 'DM Sans', sans-serif;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: var(--bg); color: var(--text); font-family: var(--sans); font-size: 13px; padding-bottom: 80px; }
+
+.header { background: var(--s1); border-bottom: 1px solid var(--border); padding: 48px 60px 40px; }
+.header-eye { font-family: var(--mono); font-size: 10px; color: var(--terra); letter-spacing: .18em; text-transform: uppercase; margin-bottom: 12px; }
+.header h1 { font-size: 34px; font-weight: 700; letter-spacing: -.02em; margin-bottom: 8px; }
+.header h1 em { font-style: normal; color: var(--teal2); }
+.header-sub { font-size: 14px; color: var(--muted); margin-bottom: 28px; }
+.stats { display: flex; gap: 32px; flex-wrap: wrap; }
+.stat { display: flex; flex-direction: column; gap: 2px; }
+.stat-num { font-family: var(--mono); font-size: 22px; font-weight: 700; color: var(--text); }
+.stat-label { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: .1em; }
+
+.body { padding: 40px 60px; max-width: 1200px; margin: 0 auto; }
+
+.sh { display: flex; align-items: center; gap: 10px; margin: 48px 0 20px; }
+.sh:first-child { margin-top: 0; }
+.sh-num { font-family: var(--mono); font-size: 10px; color: var(--muted); background: var(--s2); border: 1px solid var(--border); border-radius: 4px; padding: 2px 8px; }
+.sh-title { font-size: 17px; font-weight: 700; }
+.sh-line { flex: 1; height: 1px; background: var(--border); }
+
+/* ── FIX CARDS ── */
+.fix-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 40px; }
+.fix-card { background: var(--s2); border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px; border-left: 3px solid; }
+.fix-card.critical { border-left-color: var(--red); }
+.fix-card.important { border-left-color: var(--orange); }
+.fix-card.quality { border-left-color: var(--teal); }
+.fix-badge { font-family: var(--mono); font-size: 9px; font-weight: 700; letter-spacing: .1em; padding: 2px 8px; border-radius: 4px; display: inline-block; margin-bottom: 8px; }
+.fix-card.critical  .fix-badge { background: rgba(239,68,68,.15);  color: var(--red); }
+.fix-card.important .fix-badge { background: rgba(249,115,22,.15); color: var(--orange); }
+.fix-card.quality   .fix-badge { background: rgba(26,140,122,.15); color: var(--teal2); }
+.fix-title { font-size: 13px; font-weight: 700; color: var(--text); margin-bottom: 6px; }
+.fix-body  { font-size: 12px; color: var(--muted); line-height: 1.6; }
+.fix-body code { font-family: var(--mono); font-size: 11px; color: var(--teal2); background: rgba(36,184,158,.08); padding: 1px 5px; border-radius: 3px; }
+
+/* ── ERD ── */
+.erd { background: var(--s2); border: 1px solid var(--border); border-radius: 16px; padding: 32px; margin-bottom: 40px; overflow-x: auto; }
+.erd-inner { display: grid; grid-template-columns: repeat(4, 220px); gap: 20px; min-width: 920px; }
+.table-card { background: var(--s3); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+.table-head { padding: 10px 14px; display: flex; align-items: center; gap: 8px; border-bottom: 1px solid var(--border); }
+.table-icon { font-size: 14px; }
+.table-name { font-family: var(--mono); font-size: 11px; font-weight: 700; color: var(--text); }
+.table-badge { margin-left: auto; font-family: var(--mono); font-size: 8.5px; padding: 2px 6px; border-radius: 3px; }
+.table-badge.core    { background: rgba(196,86,42,.2);  color: var(--terra); }
+.table-badge.ts      { background: rgba(26,140,122,.2); color: var(--teal2); }
+.table-badge.fin     { background: rgba(212,162,76,.2); color: var(--gold); }
+.table-badge.sys     { background: rgba(100,116,139,.15); color: var(--muted); }
+.table-cols { padding: 8px 0; }
+.col-row { display: flex; align-items: center; gap: 8px; padding: 3px 14px; font-family: var(--mono); font-size: 10px; }
+.col-row:hover { background: rgba(255,255,255,.03); }
+.col-pk   { color: var(--gold); }
+.col-fk   { color: var(--blue); }
+.col-name { color: var(--text); flex: 1; }
+.col-type { color: var(--muted); font-size: 9px; }
+.col-tag  { font-size: 8.5px; padding: 1px 5px; border-radius: 3px; }
+.col-tag.gen  { background: rgba(168,85,247,.15); color: var(--purple); }
+.col-tag.snap { background: rgba(249,115,22,.15);  color: var(--orange); }
+.col-tag.enc  { background: rgba(239,68,68,.15);   color: var(--red); }
+
+/* ── ENUM TABLE ── */
+.enum-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 40px; }
+.enum-card { background: var(--s2); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+.enum-head { padding: 9px 14px; border-bottom: 1px solid var(--border); }
+.enum-name { font-family: var(--mono); font-size: 11px; font-weight: 700; color: var(--teal2); }
+.enum-vals { padding: 8px 14px; display: flex; flex-wrap: wrap; gap: 5px; }
+.enum-val  { font-family: var(--mono); font-size: 9.5px; background: var(--s3); border: 1px solid var(--border); border-radius: 4px; padding: 2px 7px; color: var(--text); }
+
+/* ── TRIGGER TABLE ── */
+.data-table { width: 100%; border-collapse: collapse; margin-bottom: 32px; font-size: 12px; }
+.data-table th { background: var(--s2); border: 1px solid var(--border); padding: 8px 12px; text-align: left; font-family: var(--mono); font-size: 9px; color: var(--muted); text-transform: uppercase; letter-spacing: .07em; white-space: nowrap; }
+.data-table td { border: 1px solid var(--border); padding: 9px 12px; vertical-align: top; }
+.data-table tr:hover td { background: rgba(255,255,255,.015); }
+.td-mono { font-family: var(--mono); font-size: 10.5px; color: var(--teal2); }
+.td-table { font-family: var(--mono); font-size: 10.5px; color: var(--gold); }
+.td-muted { color: var(--muted); }
+.badge { display: inline-block; font-family: var(--mono); font-size: 9px; font-weight: 700; padding: 2px 7px; border-radius: 4px; }
+.badge-red    { background: rgba(239,68,68,.15);   color: var(--red); }
+.badge-orange { background: rgba(249,115,22,.15);  color: var(--orange); }
+.badge-teal   { background: rgba(26,140,122,.15);  color: var(--teal2); }
+.badge-gold   { background: rgba(212,162,76,.15);  color: var(--gold); }
+.badge-muted  { background: rgba(100,116,139,.12); color: var(--muted); }
+
+/* ── WALLET FLOW ── */
+.wallet-flow { background: var(--s2); border: 1px solid var(--border); border-radius: 14px; padding: 24px; margin-bottom: 32px; }
+.wf-title { font-family: var(--mono); font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: .1em; margin-bottom: 16px; }
+.wf-steps { display: flex; align-items: stretch; gap: 0; overflow-x: auto; }
+.wf-step { background: var(--s3); border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px; min-width: 130px; flex-shrink: 0; }
+.wf-step-num { font-family: var(--mono); font-size: 9px; color: var(--muted); margin-bottom: 5px; }
+.wf-step-name { font-size: 11.5px; font-weight: 700; color: var(--text); margin-bottom: 4px; }
+.wf-step-detail { font-size: 10.5px; color: var(--muted); line-height: 1.5; }
+.wf-arrow { display: flex; align-items: center; padding: 0 8px; color: var(--border2); font-size: 16px; flex-shrink: 0; }
+
+/* ── BILLING FORMULA ── */
+.formula-box { background: var(--s2); border: 1px solid var(--border2); border-left: 3px solid var(--teal); border-radius: 10px; padding: 20px 24px; margin-bottom: 32px; font-family: var(--mono); font-size: 12.5px; line-height: 2; }
+.formula-box .f-comment { color: var(--muted); }
+.formula-box .f-var     { color: var(--teal2); }
+.formula-box .f-op      { color: var(--muted); }
+.formula-box .f-num     { color: var(--gold); }
+.formula-box .f-result  { color: var(--green); font-weight: 700; }
+
+/* ── INDEX TABLE ── */
+.idx-section { background: var(--s2); border: 1px solid var(--border); border-radius: 12px; padding: 20px; margin-bottom: 16px; }
+.idx-section-title { font-family: var(--mono); font-size: 10px; color: var(--gold); text-transform: uppercase; letter-spacing: .1em; margin-bottom: 12px; }
+.idx-row { display: flex; align-items: flex-start; gap: 10px; padding: 5px 0; border-bottom: 1px solid rgba(255,255,255,.04); font-size: 11.5px; }
+.idx-row:last-child { border-bottom: none; }
+.idx-name { font-family: var(--mono); color: var(--teal2); width: 280px; flex-shrink: 0; font-size: 10.5px; }
+.idx-purpose { color: var(--muted); flex: 1; line-height: 1.5; }
+
+@media (max-width: 900px) {
+  .body, .header { padding: 24px; }
+  .fix-grid { grid-template-columns: 1fr; }
+  .erd-inner { grid-template-columns: repeat(2, 220px); }
+  .enum-grid { grid-template-columns: 1fr 1fr; }
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-eye">Maya Charge · Database Schema</div>
+  <h1>PostgreSQL Schema <em>v2.0</em></h1>
+  <p class="header-sub">Production-grade schema with concurrency safety, audit logging, and analytics. All 10 identified issues resolved.</p>
+  <div class="stats">
+    <div class="stat"><span class="stat-num">15</span><span class="stat-label">Tables</span></div>
+    <div class="stat"><span class="stat-num">13</span><span class="stat-label">ENUM Types</span></div>
+    <div class="stat"><span class="stat-num">21</span><span class="stat-label">Triggers</span></div>
+    <div class="stat"><span class="stat-num">43</span><span class="stat-label">Indexes</span></div>
+    <div class="stat"><span class="stat-num">20</span><span class="stat-label">Constraints</span></div>
+    <div class="stat"><span class="stat-num">934</span><span class="stat-label">Lines of SQL</span></div>
+  </div>
+</div>
+
+<div class="body">
+
+<!-- ── FIXES ── -->
+<div class="sh"><span class="sh-num">01</span><h2 class="sh-title">All 10 Issues Fixed</h2><div class="sh-line"></div></div>
+
+<div class="fix-grid">
+  <div class="fix-card critical">
+    <span class="fix-badge">🔴 CRITICAL</span>
+    <div class="fix-title">Wallet Concurrency — Overdraft Prevention</div>
+    <div class="fix-body">Added <code>held_amount</code> column. App uses <code>SELECT FOR UPDATE</code> to lock the wallet row during deduction. DB trigger <code>prevent_wallet_overdraft()</code> fires as last-resort guard. Both constraints enforce <code>balance ≥ 0</code> at all times.</div>
+  </div>
+  <div class="fix-card critical">
+    <span class="fix-badge">🔴 CRITICAL</span>
+    <div class="fix-title">StartTransaction Idempotency</div>
+    <div class="fix-body">Partial unique index: <code>UNIQUE (charger_id, connector_no) WHERE status IN ('pending','active','stopping')</code>. A charger cannot create two active sessions on the same connector. Duplicate <code>StartTransaction</code> is rejected at DB level.</div>
+  </div>
+  <div class="fix-card critical">
+    <span class="fix-badge">🔴 CRITICAL</span>
+    <div class="fix-title">Billing Price Snapshot</div>
+    <div class="fix-body"><code>price_per_kwh</code>, <code>platform_fee_rate</code>, <code>host_share_rate</code> are COPIED onto each session at start. Changing pricing never retroactively affects sessions. <code>pricing_rule_id</code> preserved for audit trail.</div>
+  </div>
+  <div class="fix-card critical">
+    <span class="fix-badge">🔴 CRITICAL</span>
+    <div class="fix-title">Payment ↔ Session Integrity</div>
+    <div class="fix-body">Trigger <code>enforce_payment_integrity()</code> prevents setting <code>is_paid=true</code> without a valid <code>payment_id</code>. Billing math verified by <code>chk_billing_math</code> constraint on every write.</div>
+  </div>
+  <div class="fix-card important">
+    <span class="fix-badge">🟡 IMPORTANT</span>
+    <div class="fix-title">Soft Deletes Everywhere</div>
+    <div class="fix-body"><code>deleted_at TIMESTAMPTZ</code> on users, organizations, sites, chargers. All indexes use <code>WHERE deleted_at IS NULL</code>. No cascading deletes. Historical data always preserved for audit and dispute resolution.</div>
+  </div>
+  <div class="fix-card important">
+    <span class="fix-badge">🟡 IMPORTANT</span>
+    <div class="fix-title">Automatic Audit Triggers</div>
+    <div class="fix-body">Function <code>write_audit_log()</code> attached to 6 sensitive tables via AFTER triggers. No developer needs to remember to call it. Captures old/new JSONB on every INSERT, UPDATE, DELETE automatically.</div>
+  </div>
+  <div class="fix-card important">
+    <span class="fix-badge">🟡 IMPORTANT</span>
+    <div class="fix-title">MeterValues Deduplication</div>
+    <div class="fix-body"><code>UNIQUE INDEX (session_id, timestamp)</code> on meter_values. Charger on bad WiFi cannot send the same reading twice. Duplicate inserts are rejected with a clear error — no inflated energy readings.</div>
+  </div>
+  <div class="fix-card important">
+    <span class="fix-badge">🟡 IMPORTANT</span>
+    <div class="fix-title">Native ENUM Types</div>
+    <div class="fix-body">13 PostgreSQL ENUMs replace VARCHAR status fields. A typo like <code>'complteed'</code> raises a DB-level error immediately. New values added with <code>ALTER TYPE ... ADD VALUE</code> (non-breaking, no downtime).</div>
+  </div>
+  <div class="fix-card quality">
+    <span class="fix-badge">🔵 QUALITY</span>
+    <div class="fix-title">Materialized Views for Analytics</div>
+    <div class="fix-body"><code>mv_daily_revenue</code> and <code>mv_platform_summary</code> pre-aggregate session data. Dashboard queries hit the materialized view, not the live table. Refresh nightly with <code>REFRESH MATERIALIZED VIEW CONCURRENTLY</code>.</div>
+  </div>
+  <div class="fix-card quality">
+    <span class="fix-badge">🔵 QUALITY</span>
+    <div class="fix-title">Generated Columns + Ledger Integrity</div>
+    <div class="fix-body"><code>energy_kwh</code> and <code>duration_seconds</code> are <code>GENERATED ALWAYS AS ... STORED</code> — computed at write time, never manually set. Wallet ledger has <code>balance_before + amount = balance_after</code> enforced by constraint. <code>wallet_transactions</code> is append-only via update trigger.</div>
+  </div>
+</div>
+
+<!-- ── SCHEMA MAP ── -->
+<div class="sh"><span class="sh-num">02</span><h2 class="sh-title">Table Reference</h2><div class="sh-line"></div></div>
+
+<div class="erd">
+  <div class="erd-inner">
+
+    <!-- users -->
+    <div class="table-card">
+      <div class="table-head"><span class="table-icon">👤</span><span class="table-name">users</span><span class="table-badge sys">CORE</span></div>
+      <div class="table-cols">
+        <div class="col-row"><span class="col-pk">PK</span><span class="col-name">id</span><span class="col-type">UUID</span></div>
+        <div class="col-row"><span style="width:20px"></span><span class="col-name">phone</span><span class="col-type">VARCHAR UNIQUE</span></div>
+        <div class="col-row"><span style="width:20px"></span><span class="col-name">role</span><span class="col-type">user_role ENUM</span></div>
+        <div class="col-row"><span style="width:20px"></span><span class="col-name">totp_enabled</span><span class="col-type">BOOLEAN</span></div>
+        <div class="col-row"><span style="width:20px"></span><span class="col-name">totp_secret</span><span class="col-type">BYTEA</span><span class="col-tag enc">ENCRYPTED</span></div>
+        <div class="col-row"><span style="width:20px"></span><span class="col-name">fcm_token</span><span class="col-type">TEXT</span></div>
+        <div class="col-row"><span style="width:20px"></span><span class="col-name">deleted_at</span><span class="col-type">TIMESTAMPTZ</span></div>
+      </div>
+    </div>
+
+    <!-- auth_tokens -->
+    <div class="table-card">
+      <div class="table-head"><span class="table-icon">🔑</span><span class="table-name">auth_tokens</span><span class="table-badge sys">AUTH</span></div>
+      <div class="table-cols">
+        <div class="col-row"><span class="col-pk">PK</span><span class="col-name">id</span><span class="col-type">UUID</span></div>
+        <div class="col-row"><span class="col-fk">FK</span><span class="col-name">driver_id</span><span class="col-type">→ users</span></div>
+        <div class="col-row"><span style="width:20px"></span><span class="col-name">token</span><span class="col-type">VARCHAR UNIQUE</span></div>
+        <div class="col-row"><span style="width:20px"></span><span class="col-name">is_blocked</span><span class="col-type">BOOLEAN</span></div>
+        <div class="col-row"><span style="width:20px"></span><span class="col-name">expires_at</span><span class="col-type">TIMESTAMPTZ</span></div>
+        <div class="col-row"><span style="width:20px"></span><span class="col-name">last_used_at</span><span class="col-type">TIMESTAMPTZ</span></div>
+      </div>
+    </div>
+
+    <!-- organizations -->
+    <div class="table-card">
+      <div class="table-head"><span class="table-icon">🏢</span><span class="table-name">organizations</span><span class="table-badge sys">ORG</span></div>
+      <div class="table-cols">
+        <div class="col-row"><span class="col-pk">PK</span><span class="col-name">id</span><span class="col-type">UUID</span></div>
+        <div class="col-row"><span style="width:20px"></span><span class="col-name">name</span><span class="col-type">VARCHAR</span></div>
+        <div class="col-row"><span style="width:20px"></span><span class="col-name">type</span><span class="col-type">org_type ENUM</span></div>
+        <div class="col-row"><span class="col-fk">FK</span><span class="col-name">owner_id</span><span class="col-type">→ users</span></div>
+        <div class="col-row"><span style="width:20px"></span><span class="col-name">npwp / nib</span><span class="col-type">VARCHAR</span></div>
+        <div class="col-row"><span style="width:20px"></span><span class="col-name">bank_code / account</span><span class="col-type">VARCHAR</span></div>
+        <div class="col-row"><span style="width:20px"></span><span class="col-name">deleted_at</span><span class="col-type">TIMESTAMPTZ</span></div>
+      </div>
+    </div>
+
+    <!-- sites -->
+    <div class="table-card">
+      <div class="table-head"><span class="table-icon">📍</span><span class="table-name">sites</span><span class="table-badge core">CORE</span></div>
+      <div class="table-cols">
+        <div class="col-row"><span class="col-pk">PK</span><span class="col-name">id</span><span class="col-type">UUID</span></div>
+        <div class="col-row"><span class="col-fk">FK</span><span class="col-name">host_id</span><span class="col-type">→ organizations</span></div>
+        <div class="col-row"><span class="col-fk">FK</span><span class="col-name">operator_id</span><span class="col-type">→ organizations</span></div>
+        <div class="col-row"><span style="width:20px"></span><span class="col-name">latitude / longitude</span><span class="col-type">DOUBLE</span></div>
+        <div class="col-row"><span style="width:20px"></span><span class="col-name">type</span><span class="col-type">site_type ENUM</span></div>
+        <div class="col-row"><span style="width:20px"></span><span class="col-name">open_time / close_time</span><span class="col-type">TIME</span></div>
+        <div class="col-row"><span style="width:20px"></span><span class="col-name">pln_customer_id</span><span class="col-type">VARCHAR</span></div>
+        <div class="col-row"><span style="width:20px"></span><span class="col-name">deleted_at</span><span class="col-type">TIMESTAMPTZ</span></div>
+      </div>
+    </div>
+
+    <!-- chargers -->
+    <div class="table-card">
+      <div class="table-head"><span class="table-icon">⚡</span><span class="table-name">chargers</span><span class="table-badge core">CORE</span></div>
+      <div class="table-cols">
+        <div class="col-row"><span class="col-pk">PK</span><span class="col-name">id</span><span class="col-type">UUID</span></div>
+        <div class="col-row"><span style="width:20px"></span><span class="col-name">charger_id</span><span class="col-type">VARCHAR UNIQUE</span></div>
+        <div class="col-row"><span class="col-fk">FK</span><span class="col-name">site_id</span><span class="col-type">→ sites</span></div>
+        <div class="col-row"><span style="width:20px"></span><span class="col-name">status</span><span class="col-type">charger_status ENUM</span></div>
+        <div class="col-row"><span style="width:20px"></span><span class="col-name">is_online</span><span class="col-type">BOOLEAN</span></div>
+        <div class="col-row"><span style="width:20px"></span><span class="col-name">qr_payload</span><span class="col-type">JSONB</span></div>
+        <div class="col-row"><span style="width:20px"></span><span class="col-name">meter_serial</span><span class="col-type">VARCHAR</span></div>
+        <div class="col-row"><span style="width:20px"></span><span class="col-name">deleted_at</span><span class="col-type">TIMESTAMPTZ</span></div>
+      </div>
+    </div>
+
+    <!-- pricing_rules -->
+    <div class="table-card">
+      <div class="table-head"><span class="table-icon">💰</span><span class="table-name">pricing_rules</span><span class="table-badge fin">FINANCE</span></div>
+      <div class="table-cols">
+        <div class="col-row"><span class="col-pk">PK</span><span class="col-name">id</span><span class="col-type">UUID</span></div>
+        <div class="col-row"><span class="col-fk">FK</span><span class="col-name">site_id</span><span class="col-type">→ sites (NULL=default)</span></div>
+        <div class="col-row"><span style="width:20px"></span><span class="col-name">price_per_kwh</span><span class="col-type">NUMERIC(10,2)</span></div>
+        <div class="col-row"><span style="width:20px"></span><span class="col-name">platform_fee_rate</span><span class="col-type">NUMERIC(5,4)</span></div>
+        <div class="col-row"><span style="width:20px"></span><span class="col-name">host_share_rate</span><span class="col-type">NUMERIC(5,4)</span></div>
+        <div class="col-row"><span style="width:20px"></span><span class="col-name">valid_from / until</span><span class="col-type">TIMESTAMPTZ</span></div>
+      </div>
+    </div>
+
+    <!-- charging_sessions -->
+    <div class="table-card" style="border-color:rgba(196,86,42,.4)">
+      <div class="table-head" style="background:rgba(196,86,42,.08)"><span class="table-icon">🔋</span><span class="table-name">charging_sessions</span><span class="table-badge core">CORE ★</span></div>
+      <div class="table-cols">
+        <div class="col-row"><span class="col-pk">PK</span><span class="col-name">id</span><span class="col-type">UUID</span></div>
+        <div class="col-row"><span style="width:20px"></span><span class="col-name">transaction_id</span><span class="col-type">INT (sequence)</span></div>
+        <div class="col-row"><span class="col-fk">FK</span><span class="col-name">charger_id / site_id / driver_id</span></div>
+        <div class="col-row"><span style="width:20px"></span><span class="col-name">status</span><span class="col-type">session_status ENUM</span></div>
+        <div class="col-row"><span style="width:20px"></span><span class="col-name">start/stop_meter_wh</span><span class="col-type">BIGINT</span></div>
+        <div class="col-row"><span style="width:20px"></span><span class="col-name">energy_kwh</span><span class="col-type">NUMERIC</span><span class="col-tag gen">GENERATED</span></div>
+        <div class="col-row"><span style="width:20px"></span><span class="col-name">duration_seconds</span><span class="col-type">INT</span><span class="col-tag gen">GENERATED</span></div>
+        <div class="col-row"><span style="width:20px"></span><span class="col-name">price_per_kwh</span><span class="col-type">NUMERIC(10,2)</span><span class="col-tag snap">SNAPSHOT</span></div>
+        <div class="col-row"><span style="width:20px"></span><span class="col-name">gross/fee/host/net</span><span class="col-type">NUMERIC(15,2)</span></div>
+        <div class="col-row"><span class="col-fk">FK</span><span class="col-name">payment_id</span><span class="col-type">→ payments</span></div>
+      </div>
+    </div>
+
+    <!-- wallets -->
+    <div class="table-card">
+      <div class="table-head"><span class="table-icon">👛</span><span class="table-name">wallets</span><span class="table-badge fin">FINANCE</span></div>
+      <div class="table-cols">
+        <div class="col-row"><span class="col-pk">PK</span><span class="col-name">id</span><span class="col-type">UUID</span></div>
+        <div class="col-row"><span class="col-fk">FK</span><span class="col-name">driver_id</span><span class="col-type">→ users UNIQUE</span></div>
+        <div class="col-row"><span style="width:20px"></span><span class="col-name">balance</span><span class="col-type">NUMERIC(15,2) ≥ 0</span></div>
+        <div class="col-row"><span style="width:20px"></span><span class="col-name">held_amount</span><span class="col-type">NUMERIC(15,2)</span></div>
+        <div class="col-row"><span style="width:20px"></span><span class="col-name">is_kyc_verified</span><span class="col-type">BOOLEAN</span></div>
+        <div class="col-row" style="padding-top:6px;border-top:1px solid rgba(255,255,255,.05)"><span style="width:20px"></span><span class="col-name" style="color:var(--muted);font-size:9.5px">cap: 2M (unverified) / 20M (KYC)</span></div>
+      </div>
+    </div>
+
+    <!-- meter_values -->
+    <div class="table-card">
+      <div class="table-head"><span class="table-icon">📈</span><span class="table-name">meter_values</span><span class="table-badge ts">TIMESCALE</span></div>
+      <div class="table-cols">
+        <div class="col-row"><span class="col-pk">PK</span><span class="col-name">id + timestamp</span><span class="col-type">composite</span></div>
+        <div class="col-row"><span class="col-fk">FK</span><span class="col-name">session_id</span><span class="col-type">→ sessions</span></div>
+        <div class="col-row"><span style="width:20px"></span><span class="col-name">timestamp</span><span class="col-type">partition key</span></div>
+        <div class="col-row"><span style="width:20px"></span><span class="col-name">energy_wh</span><span class="col-type">BIGINT (billing)</span></div>
+        <div class="col-row"><span style="width:20px"></span><span class="col-name">power_w / current_a / voltage_v</span></div>
+        <div class="col-row"><span style="width:20px"></span><span class="col-name">soc / temperature</span><span class="col-type">optional</span></div>
+        <div class="col-row" style="padding-top:6px;border-top:1px solid rgba(255,255,255,.05)"><span style="width:20px"></span><span class="col-name" style="color:var(--teal2);font-size:9.5px">1-month chunks · compressed @ 7d</span></div>
+      </div>
+    </div>
+
+    <!-- payments -->
+    <div class="table-card">
+      <div class="table-head"><span class="table-icon">💳</span><span class="table-name">payments</span><span class="table-badge fin">FINANCE</span></div>
+      <div class="table-cols">
+        <div class="col-row"><span class="col-pk">PK</span><span class="col-name">id</span><span class="col-type">UUID</span></div>
+        <div class="col-row"><span class="col-fk">FK</span><span class="col-name">session_id / driver_id</span></div>
+        <div class="col-row"><span style="width:20px"></span><span class="col-name">amount</span><span class="col-type">NUMERIC(15,2)</span></div>
+        <div class="col-row"><span style="width:20px"></span><span class="col-name">method</span><span class="col-type">payment_method ENUM</span></div>
+        <div class="col-row"><span style="width:20px"></span><span class="col-name">status</span><span class="col-type">payment_status ENUM</span></div>
+        <div class="col-row"><span style="width:20px"></span><span class="col-name">gateway_raw</span><span class="col-type">JSONB (verbatim)</span></div>
+        <div class="col-row"><span style="width:20px"></span><span class="col-name">idempotency_key</span><span class="col-type">VARCHAR UNIQUE</span></div>
+      </div>
+    </div>
+
+    <!-- wallet_transactions -->
+    <div class="table-card">
+      <div class="table-head"><span class="table-icon">📒</span><span class="table-name">wallet_transactions</span><span class="table-badge fin">LEDGER</span></div>
+      <div class="table-cols">
+        <div class="col-row"><span class="col-pk">PK</span><span class="col-name">id</span><span class="col-type">UUID</span></div>
+        <div class="col-row"><span class="col-fk">FK</span><span class="col-name">wallet_id / driver_id</span></div>
+        <div class="col-row"><span style="width:20px"></span><span class="col-name">type</span><span class="col-type">wallet_tx_type ENUM</span></div>
+        <div class="col-row"><span style="width:20px"></span><span class="col-name">amount</span><span class="col-type">NUMERIC(15,2) ≠ 0</span></div>
+        <div class="col-row"><span style="width:20px"></span><span class="col-name">balance_before / after</span><span class="col-type">NUMERIC</span></div>
+        <div class="col-row"><span style="width:20px"></span><span class="col-name">idempotency_key</span><span class="col-type">VARCHAR UNIQUE</span></div>
+        <div class="col-row" style="padding-top:6px;border-top:1px solid rgba(255,255,255,.05)"><span style="width:20px"></span><span class="col-name" style="color:var(--red);font-size:9.5px">APPEND-ONLY — no UPDATEs allowed</span></div>
+      </div>
+    </div>
+
+    <!-- audit_log -->
+    <div class="table-card">
+      <div class="table-head"><span class="table-icon">📋</span><span class="table-name">audit_log</span><span class="table-badge sys">PARTITIONED</span></div>
+      <div class="table-cols">
+        <div class="col-row"><span class="col-pk">PK</span><span class="col-name">id + occurred_at</span><span class="col-type">composite</span></div>
+        <div class="col-row"><span style="width:20px"></span><span class="col-name">occurred_at</span><span class="col-type">partition key (monthly)</span></div>
+        <div class="col-row"><span style="width:20px"></span><span class="col-name">action</span><span class="col-type">INSERT/UPDATE/DELETE</span></div>
+        <div class="col-row"><span style="width:20px"></span><span class="col-name">entity_type / entity_id</span></div>
+        <div class="col-row"><span style="width:20px"></span><span class="col-name">old_data / new_data</span><span class="col-type">JSONB</span></div>
+        <div class="col-row"><span style="width:20px"></span><span class="col-name">ip_address / request_id</span></div>
+        <div class="col-row" style="padding-top:6px;border-top:1px solid rgba(255,255,255,.05)"><span style="width:20px"></span><span class="col-name" style="color:var(--teal2);font-size:9.5px">auto-triggered — 12 partitions created</span></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ── BILLING FORMULA ── -->
+<div class="sh"><span class="sh-num">03</span><h2 class="sh-title">Billing Logic (DB-Enforced)</h2><div class="sh-line"></div></div>
+
+<div class="formula-box">
+  <div><span class="f-comment">-- All values are NUMERIC — no floating point anywhere</span></div>
+  <div><span class="f-var">gross_amount</span>  <span class="f-op">= ROUND(</span><span class="f-var">energy_kwh</span> <span class="f-op">*</span> <span class="f-var">price_per_kwh</span><span class="f-op">, 2)</span></div>
+  <div><span class="f-var">platform_fee</span>  <span class="f-op">= ROUND(</span><span class="f-var">gross_amount</span> <span class="f-op">*</span> <span class="f-var">platform_fee_rate</span><span class="f-op">, 2)</span>  <span class="f-comment">-- default 10%</span></div>
+  <div><span class="f-var">host_share</span>    <span class="f-op">= ROUND((</span><span class="f-var">gross_amount</span> <span class="f-op">-</span> <span class="f-var">platform_fee</span><span class="f-op">) *</span> <span class="f-var">host_share_rate</span><span class="f-op">, 2)</span>  <span class="f-comment">-- default 20%</span></div>
+  <div><span class="f-result">operator_net</span>  <span class="f-op">=</span> <span class="f-var">gross_amount</span> <span class="f-op">-</span> <span class="f-var">platform_fee</span> <span class="f-op">-</span> <span class="f-var">host_share</span></div>
+  <div>&nbsp;</div>
+  <div><span class="f-comment">-- Example: 3.5 kWh @ Rp 2,500/kWh</span></div>
+  <div><span class="f-var">gross_amount</span>  <span class="f-op">= ROUND(3.5 * 2500, 2)           =</span> <span class="f-num">8,750.00</span></div>
+  <div><span class="f-var">platform_fee</span>  <span class="f-op">= ROUND(8750 * 0.10, 2)          =</span> <span class="f-num">875.00</span></div>
+  <div><span class="f-var">host_share</span>    <span class="f-op">= ROUND((8750 - 875) * 0.20, 2)  =</span> <span class="f-num">1,575.00</span></div>
+  <div><span class="f-result">operator_net</span>  <span class="f-op">= 8750 - 875 - 1575              =</span> <span class="f-num">6,300.00</span></div>
+  <div>&nbsp;</div>
+  <div><span class="f-comment">-- chk_billing_math constraint verifies this on every INSERT/UPDATE</span></div>
+</div>
+
+<!-- ── WALLET CONCURRENCY FLOW ── -->
+<div class="sh"><span class="sh-num">04</span><h2 class="sh-title">Wallet Concurrency Pattern</h2><div class="sh-line"></div></div>
+
+<div class="wallet-flow">
+  <div class="wf-title">Session Start — Safe Wallet Deduction Flow</div>
+  <div class="wf-steps">
+    <div class="wf-step">
+      <div class="wf-step-num">01</div>
+      <div class="wf-step-name">Driver scans QR</div>
+      <div class="wf-step-detail">App sends StartSession request to CSMS API</div>
+    </div>
+    <div class="wf-arrow">→</div>
+    <div class="wf-step">
+      <div class="wf-step-num">02</div>
+      <div class="wf-step-name">BEGIN transaction</div>
+      <div class="wf-step-detail"><code>SELECT ... FOR UPDATE</code> locks wallet row — no concurrent deductions possible</div>
+    </div>
+    <div class="wf-arrow">→</div>
+    <div class="wf-step">
+      <div class="wf-step-num">03</div>
+      <div class="wf-step-name">Check available</div>
+      <div class="wf-step-detail">available = balance − held_amount ≥ estimated_cost</div>
+    </div>
+    <div class="wf-arrow">→</div>
+    <div class="wf-step">
+      <div class="wf-step-num">04</div>
+      <div class="wf-step-name">Place hold</div>
+      <div class="wf-step-detail">SET held_amount += estimated_cost (reserve funds)</div>
+    </div>
+    <div class="wf-arrow">→</div>
+    <div class="wf-step">
+      <div class="wf-step-num">05</div>
+      <div class="wf-step-name">Insert session</div>
+      <div class="wf-step-detail">Create charging_session row with status='pending'</div>
+    </div>
+    <div class="wf-arrow">→</div>
+    <div class="wf-step">
+      <div class="wf-step-num">06</div>
+      <div class="wf-step-name">COMMIT</div>
+      <div class="wf-step-detail">Lock released. Send RemoteStart to charger.</div>
+    </div>
+    <div class="wf-arrow">→</div>
+    <div class="wf-step" style="border-color:rgba(196,86,42,.4);background:rgba(196,86,42,.06)">
+      <div class="wf-step-num">07</div>
+      <div class="wf-step-name">On StopTransaction</div>
+      <div class="wf-step-detail">Deduct actual amount, release held_amount. Insert to wallet_transactions ledger.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ── TRIGGERS ── -->
+<div class="sh"><span class="sh-num">05</span><h2 class="sh-title">All 21 Triggers</h2><div class="sh-line"></div></div>
+
+<table class="data-table">
+  <thead><tr><th>Trigger</th><th>Table</th><th>Event</th><th>Type</th><th>Purpose</th></tr></thead>
+  <tbody>
+    <tr><td class="td-mono">trg_users_updated_at</td><td class="td-table">users</td><td>BEFORE UPDATE</td><td><span class="badge badge-muted">UTIL</span></td><td class="td-muted">Auto-set updated_at timestamp</td></tr>
+    <tr><td class="td-mono">trg_enforce_totp</td><td class="td-table">users</td><td>BEFORE INSERT/UPDATE</td><td><span class="badge badge-red">🔴 CRITICAL</span></td><td class="td-muted">Prevent activating operator/admin without TOTP enabled</td></tr>
+    <tr><td class="td-mono">trg_orgs_updated_at</td><td class="td-table">organizations</td><td>BEFORE UPDATE</td><td><span class="badge badge-muted">UTIL</span></td><td class="td-muted">Auto-set updated_at</td></tr>
+    <tr><td class="td-mono">trg_sites_updated_at</td><td class="td-table">sites</td><td>BEFORE UPDATE</td><td><span class="badge badge-muted">UTIL</span></td><td class="td-muted">Auto-set updated_at</td></tr>
+    <tr><td class="td-mono">trg_contracts_updated_at</td><td class="td-table">host_contracts</td><td>BEFORE UPDATE</td><td><span class="badge badge-muted">UTIL</span></td><td class="td-muted">Auto-set updated_at</td></tr>
+    <tr><td class="td-mono">trg_chargers_updated_at</td><td class="td-table">chargers</td><td>BEFORE UPDATE</td><td><span class="badge badge-muted">UTIL</span></td><td class="td-muted">Auto-set updated_at</td></tr>
+    <tr><td class="td-mono">trg_connectors_updated_at</td><td class="td-table">connectors</td><td>BEFORE UPDATE</td><td><span class="badge badge-muted">UTIL</span></td><td class="td-muted">Auto-set updated_at</td></tr>
+    <tr><td class="td-mono">trg_wallets_updated_at</td><td class="td-table">wallets</td><td>BEFORE UPDATE</td><td><span class="badge badge-muted">UTIL</span></td><td class="td-muted">Auto-set updated_at</td></tr>
+    <tr><td class="td-mono">trg_prevent_wallet_overdraft</td><td class="td-table">wallets</td><td>BEFORE UPDATE</td><td><span class="badge badge-red">🔴 CRITICAL</span></td><td class="td-muted">Last-resort: reject any update that would make balance < 0 or held > balance</td></tr>
+    <tr><td class="td-mono">trg_wallet_tx_immutable</td><td class="td-table">wallet_transactions</td><td>BEFORE UPDATE</td><td><span class="badge badge-red">🔴 CRITICAL</span></td><td class="td-muted">Ledger is append-only — all UPDATEs rejected with exception</td></tr>
+    <tr><td class="td-mono">trg_payments_updated_at</td><td class="td-table">payments</td><td>BEFORE UPDATE</td><td><span class="badge badge-muted">UTIL</span></td><td class="td-muted">Auto-set updated_at</td></tr>
+    <tr><td class="td-mono">trg_sessions_updated_at</td><td class="td-table">charging_sessions</td><td>BEFORE UPDATE</td><td><span class="badge badge-muted">UTIL</span></td><td class="td-muted">Auto-set updated_at</td></tr>
+    <tr><td class="td-mono">trg_session_payment_integrity</td><td class="td-table">charging_sessions</td><td>BEFORE INSERT/UPDATE</td><td><span class="badge badge-red">🔴 CRITICAL</span></td><td class="td-muted">is_paid=true requires payment_id to exist</td></tr>
+    <tr><td class="td-mono">trg_subscriptions_updated_at</td><td class="td-table">subscriptions</td><td>BEFORE UPDATE</td><td><span class="badge badge-muted">UTIL</span></td><td class="td-muted">Auto-set updated_at</td></tr>
+    <tr><td class="td-mono">trg_payouts_updated_at</td><td class="td-table">host_payouts</td><td>BEFORE UPDATE</td><td><span class="badge badge-muted">UTIL</span></td><td class="td-muted">Auto-set updated_at</td></tr>
+    <tr><td class="td-mono">audit_users</td><td class="td-table">users</td><td>AFTER I/U/D</td><td><span class="badge badge-teal">🟡 AUDIT</span></td><td class="td-muted">Auto-write to audit_log on any change</td></tr>
+    <tr><td class="td-mono">audit_chargers</td><td class="td-table">chargers</td><td>AFTER I/U/D</td><td><span class="badge badge-teal">🟡 AUDIT</span></td><td class="td-muted">Auto-write to audit_log on any change</td></tr>
+    <tr><td class="td-mono">audit_pricing_rules</td><td class="td-table">pricing_rules</td><td>AFTER I/U/D</td><td><span class="badge badge-teal">🟡 AUDIT</span></td><td class="td-muted">Any pricing change captured permanently</td></tr>
+    <tr><td class="td-mono">audit_charging_sessions</td><td class="td-table">charging_sessions</td><td>AFTER UPDATE</td><td><span class="badge badge-teal">🟡 AUDIT</span></td><td class="td-muted">Session status changes captured for dispute resolution</td></tr>
+    <tr><td class="td-mono">audit_host_payouts</td><td class="td-table">host_payouts</td><td>AFTER I/U</td><td><span class="badge badge-teal">🟡 AUDIT</span></td><td class="td-muted">All payout actions logged</td></tr>
+    <tr><td class="td-mono">audit_wallets</td><td class="td-table">wallets</td><td>AFTER UPDATE</td><td><span class="badge badge-teal">🟡 AUDIT</span></td><td class="td-muted">Every balance change captured</td></tr>
+  </tbody>
+</table>
+
+<!-- ── KEY INDEXES ── -->
+<div class="sh"><span class="sh-num">06</span><h2 class="sh-title">Critical Indexes Explained</h2><div class="sh-line"></div></div>
+
+<div class="idx-section">
+  <div class="idx-section-title">🔴 Safety Indexes (prevent data corruption)</div>
+  <div class="idx-row"><span class="idx-name">idx_sessions_one_active_per_connector</span><span class="idx-purpose">PARTIAL UNIQUE on (charger_id, connector_no) WHERE status IN ('pending','active','stopping'). Prevents two sessions running simultaneously on same connector — the core financial safety net.</span></div>
+  <div class="idx-row"><span class="idx-name">idx_auth_tokens_driver_active</span><span class="idx-purpose">PARTIAL UNIQUE on driver_id WHERE not blocked and not expired. One active OCPP IdTag per driver at all times.</span></div>
+  <div class="idx-row"><span class="idx-name">idx_meter_no_duplicate</span><span class="idx-purpose">UNIQUE on (session_id, timestamp). Prevents charger from sending the same meter reading twice on reconnect.</span></div>
+  <div class="idx-row"><span class="idx-name">idx_wallet_tx_idem / idx_payments_idem</span><span class="idx-purpose">UNIQUE on idempotency_key. Prevents double-charging if payment webhook fires twice.</span></div>
+</div>
+
+<div class="idx-section">
+  <div class="idx-section-title">⚡ Performance Indexes (fast queries under load)</div>
+  <div class="idx-row"><span class="idx-name">idx_chargers_available</span><span class="idx-purpose">PARTIAL index on site_id WHERE status='Available' AND is_online=true. Driver app map query hits only available chargers — very small index, very fast.</span></div>
+  <div class="idx-row"><span class="idx-name">idx_sites_geo</span><span class="idx-purpose">BTREE on (latitude, longitude). Bounding box queries for nearby sites. Redis geospatial handles prod load; this is the DB fallback.</span></div>
+  <div class="idx-row"><span class="idx-name">idx_sessions_unpaid</span><span class="idx-purpose">PARTIAL on (driver_id, created_at) WHERE completed AND not paid. Billing reconciliation job uses this to find sessions needing payment retry.</span></div>
+  <div class="idx-row"><span class="idx-name">idx_mv_daily_revenue</span><span class="idx-purpose">UNIQUE on (day, site_id) for the materialized view. Allows CONCURRENTLY refresh without locking reads.</span></div>
+  <div class="idx-row"><span class="idx-name">idx_*_name_trgm</span><span class="idx-purpose">GIN trigram index on users.full_name and sites.name. Enables fuzzy search: "yogya" matches "Universitas Gadjah Mada, Yogyakarta".</span></div>
+</div>
+
+<!-- ── ENUM REFERENCE ── -->
+<div class="sh"><span class="sh-num">07</span><h2 class="sh-title">ENUM Type Reference</h2><div class="sh-line"></div></div>
+
+<div class="enum-grid">
+  <div class="enum-card">
+    <div class="enum-head"><div class="enum-name">session_status</div></div>
+    <div class="enum-vals">
+      <span class="enum-val">pending</span><span class="enum-val">active</span>
+      <span class="enum-val">stopping</span><span class="enum-val">completed</span>
+      <span class="enum-val">failed</span><span class="enum-val">expired</span>
+    </div>
+  </div>
+  <div class="enum-card">
+    <div class="enum-head"><div class="enum-name">charger_status</div></div>
+    <div class="enum-vals">
+      <span class="enum-val">Available</span><span class="enum-val">Preparing</span>
+      <span class="enum-val">Charging</span><span class="enum-val">SuspendedEV</span>
+      <span class="enum-val">Finishing</span><span class="enum-val">Reserved</span>
+      <span class="enum-val">Unavailable</span><span class="enum-val">Faulted</span><span class="enum-val">Offline</span>
+    </div>
+  </div>
+  <div class="enum-card">
+    <div class="enum-head"><div class="enum-name">payment_method</div></div>
+    <div class="enum-vals">
+      <span class="enum-val">wallet</span><span class="enum-val">qris</span>
+      <span class="enum-val">virtual_account</span><span class="enum-val">gopay</span>
+      <span class="enum-val">ovo</span><span class="enum-val">dana</span>
+      <span class="enum-val">shopeepay</span><span class="enum-val">linkaja</span>
+    </div>
+  </div>
+  <div class="enum-card">
+    <div class="enum-head"><div class="enum-name">payment_status</div></div>
+    <div class="enum-vals">
+      <span class="enum-val">pending</span><span class="enum-val">paid</span>
+      <span class="enum-val">failed</span><span class="enum-val">expired</span>
+      <span class="enum-val">refunded</span><span class="enum-val">partially_refunded</span>
+    </div>
+  </div>
+  <div class="enum-card">
+    <div class="enum-head"><div class="enum-name">connector_type</div></div>
+    <div class="enum-vals">
+      <span class="enum-val">Type1</span><span class="enum-val">Type2</span>
+      <span class="enum-val">CCS1</span><span class="enum-val">CCS2</span>
+      <span class="enum-val">CHAdeMO</span><span class="enum-val">GB_T</span><span class="enum-val">Schuko</span>
+    </div>
+  </div>
+  <div class="enum-card">
+    <div class="enum-head"><div class="enum-name">site_type</div></div>
+    <div class="enum-vals">
+      <span class="enum-val">university</span><span class="enum-val">office</span>
+      <span class="enum-val">cafe</span><span class="enum-val">mall</span>
+      <span class="enum-val">clinic</span><span class="enum-val">hotel</span>
+      <span class="enum-val">residential</span><span class="enum-val">public_parking</span><span class="enum-val">other</span>
+    </div>
+  </div>
+</div>
+
+<!-- footer -->
+<div style="margin-top:48px;padding-top:20px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+  <div style="font-family:var(--mono);font-size:9.5px;color:var(--dim);">Maya Charge · Database Schema v2.0 · PostgreSQL 16 + TimescaleDB · March 2026</div>
+  <div style="font-family:var(--mono);font-size:9.5px;color:var(--dim);">934 lines · 15 tables · 21 triggers · 43 indexes · 20 constraints · 13 ENUMs</div>
+</div>
+
+</div>
+</body>
+</html>

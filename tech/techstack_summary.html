@@ -1,0 +1,1119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tech Stack — EV Charging Platform</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=DM+Sans:wght@300;400;500;600;700&display=swap');
+
+:root {
+  --bg:      #080b12;
+  --s1:      #0d1018;
+  --s2:      #111620;
+  --s3:      #171d2b;
+  --border:  #1e2840;
+  --border2: #273352;
+  --teal:    #00d4aa;
+  --teal2:   #00ffcc;
+  --blue:    #3b82f6;
+  --indigo:  #6366f1;
+  --gold:    #f59e0b;
+  --green:   #22c55e;
+  --red:     #ef4444;
+  --orange:  #f97316;
+  --purple:  #a855f7;
+  --text:    #e2e8f2;
+  --muted:   #64748b;
+  --dim:     #334155;
+  --mono:    'JetBrains Mono', monospace;
+  --sans:    'DM Sans', sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 14px;
+  line-height: 1.6;
+  padding: 0 0 80px;
+}
+
+/* ── HEADER ── */
+.header {
+  background: linear-gradient(160deg, #080b12 0%, #0c1525 60%, #080f1a 100%);
+  border-bottom: 1px solid var(--border);
+  padding: 52px 60px 44px;
+  position: relative;
+  overflow: hidden;
+}
+.header::before {
+  content: '';
+  position: absolute;
+  top: -100px; right: -60px;
+  width: 500px; height: 500px;
+  background: radial-gradient(circle, rgba(0,212,170,0.07) 0%, transparent 65%);
+  pointer-events: none;
+}
+.header::after {
+  content: '';
+  position: absolute;
+  bottom: -80px; left: 20%;
+  width: 400px; height: 300px;
+  background: radial-gradient(circle, rgba(59,130,246,0.06) 0%, transparent 65%);
+  pointer-events: none;
+}
+.header-eyebrow {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--teal);
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.header-eyebrow::before {
+  content: '';
+  display: inline-block;
+  width: 28px; height: 1.5px;
+  background: var(--teal);
+}
+.header h1 {
+  font-size: 38px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+  margin-bottom: 10px;
+}
+.header h1 em {
+  font-style: normal;
+  color: var(--teal);
+}
+.header-sub {
+  font-size: 15px;
+  color: var(--muted);
+  max-width: 560px;
+  margin-bottom: 28px;
+  font-weight: 300;
+}
+.header-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 13px;
+  border-radius: 20px;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  background: var(--s2);
+  border: 1px solid var(--border);
+  color: var(--muted);
+}
+.pill .dot { width: 6px; height: 6px; border-radius: 50%; }
+
+/* ── BODY ── */
+.body { padding: 40px 60px; max-width: 1100px; margin: 0 auto; }
+
+/* ── SECTION HEADER ── */
+.sh {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 22px;
+  margin-top: 48px;
+}
+.sh:first-child { margin-top: 0; }
+.sh-num {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--muted);
+  background: var(--s2);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 2px 8px;
+}
+.sh-title {
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.sh-line {
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+/* ── ARCHITECTURE FLOW ── */
+.arch-flow {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 0;
+  background: var(--s2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  margin-bottom: 28px;
+  position: relative;
+}
+.arch-node {
+  padding: 20px 14px;
+  text-align: center;
+  border-right: 1px solid var(--border);
+  position: relative;
+}
+.arch-node:last-child { border-right: none; }
+.arch-node-icon { font-size: 24px; margin-bottom: 8px; }
+.arch-node-label {
+  font-family: var(--mono);
+  font-size: 8.5px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin-bottom: 5px;
+}
+.arch-node-name {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text);
+  line-height: 1.3;
+}
+.arch-node-tech {
+  font-family: var(--mono);
+  font-size: 9.5px;
+  color: var(--teal);
+  margin-top: 5px;
+}
+.arch-node.highlight {
+  background: rgba(0,212,170,0.05);
+}
+.arch-arrow {
+  position: absolute;
+  right: -10px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 18px;
+  height: 18px;
+  background: var(--border);
+  clip-path: polygon(0 30%, 65% 30%, 65% 10%, 100% 50%, 65% 90%, 65% 70%, 0 70%);
+  z-index: 2;
+}
+
+/* ── STACK GRID ── */
+.stack-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin-bottom: 28px;
+}
+@media (max-width: 760px) {
+  .stack-grid { grid-template-columns: 1fr; }
+  .arch-flow { grid-template-columns: 1fr; }
+  .body, .header { padding: 24px; }
+  .header h1 { font-size: 26px; }
+}
+
+.stack-card {
+  background: var(--s2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  transition: border-color 0.2s, transform 0.2s;
+}
+.stack-card:hover {
+  border-color: var(--border2);
+  transform: translateY(-1px);
+}
+.stack-card-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--border);
+}
+.stack-card-icon {
+  width: 36px; height: 36px;
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 17px;
+  flex-shrink: 0;
+}
+.stack-card-info { flex: 1; }
+.stack-card-layer {
+  font-family: var(--mono);
+  font-size: 9px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+.stack-card-name {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--text);
+  line-height: 1.3;
+}
+.stack-card-body { padding: 14px 18px; }
+
+.tech-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+.tech-chip {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  padding: 3px 10px;
+  border-radius: 5px;
+  border: 1px solid var(--border);
+  background: var(--s3);
+  color: var(--text);
+}
+.tech-chip.primary {
+  background: rgba(0,212,170,0.1);
+  border-color: rgba(0,212,170,0.3);
+  color: var(--teal);
+}
+.tech-chip.upgrade {
+  background: rgba(249,115,22,0.1);
+  border-color: rgba(249,115,22,0.3);
+  color: var(--orange);
+}
+.tech-chip.added {
+  background: rgba(34,197,94,0.1);
+  border-color: rgba(34,197,94,0.3);
+  color: var(--green);
+}
+
+.rationale {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.65;
+  border-top: 1px solid var(--border);
+  padding-top: 10px;
+  margin-top: 2px;
+}
+.rationale strong { color: var(--text); }
+
+/* ── DECISION TABLE ── */
+.decision-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+  margin-bottom: 28px;
+}
+.decision-table th {
+  background: var(--s2);
+  border: 1px solid var(--border);
+  padding: 9px 14px;
+  text-align: left;
+  font-family: var(--mono);
+  font-size: 9.5px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  white-space: nowrap;
+}
+.decision-table td {
+  border: 1px solid var(--border);
+  padding: 10px 14px;
+  vertical-align: top;
+}
+.decision-table tr:hover td { background: rgba(255,255,255,0.015); }
+.decision-table td.layer {
+  font-weight: 700;
+  color: var(--text);
+  white-space: nowrap;
+}
+.decision-table td.orig {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--muted);
+}
+.decision-table td.rec {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--teal);
+  font-weight: 600;
+}
+.decision-table td.why {
+  font-size: 12px;
+  color: var(--muted);
+}
+.decision-table td.why strong { color: var(--text); }
+
+.tag {
+  display: inline-block;
+  font-family: var(--mono);
+  font-size: 9px;
+  padding: 2px 7px;
+  border-radius: 4px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  vertical-align: middle;
+  margin-left: 4px;
+}
+.tag-upgrade { background: rgba(249,115,22,0.15); color: var(--orange); border: 1px solid rgba(249,115,22,0.3); }
+.tag-keep    { background: rgba(100,116,139,0.15); color: var(--muted);  border: 1px solid rgba(100,116,139,0.3); }
+.tag-add     { background: rgba(34,197,94,0.15);   color: var(--green);  border: 1px solid rgba(34,197,94,0.3); }
+.tag-new     { background: rgba(0,212,170,0.12);   color: var(--teal);   border: 1px solid rgba(0,212,170,0.3); }
+
+/* ── MQTT SECTION ── */
+.mqtt-flow {
+  background: var(--s2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 24px;
+  margin-bottom: 14px;
+}
+.mqtt-flow-title {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin-bottom: 18px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.mqtt-flow-title::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+.flow-diagram {
+  display: flex;
+  align-items: stretch;
+  gap: 0;
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+.flow-node {
+  flex-shrink: 0;
+  background: var(--s3);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px 14px;
+  text-align: center;
+  min-width: 110px;
+}
+.flow-node.broker {
+  background: rgba(0,212,170,0.07);
+  border-color: rgba(0,212,170,0.25);
+  min-width: 130px;
+}
+.flow-node-icon { font-size: 20px; margin-bottom: 5px; }
+.flow-node-name {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 3px;
+}
+.flow-node-sub { font-family: var(--mono); font-size: 9px; color: var(--muted); }
+.flow-connector {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 0 6px;
+  flex-shrink: 0;
+}
+.flow-arrow { font-size: 16px; color: var(--border2); }
+.flow-label {
+  font-family: var(--mono);
+  font-size: 8.5px;
+  color: var(--teal);
+  white-space: nowrap;
+  margin-top: 2px;
+}
+
+.mqtt-subscribers {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-top: 14px;
+}
+.mqtt-sub {
+  background: var(--s3);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  padding: 10px 12px;
+  text-align: center;
+}
+.mqtt-sub-name { font-size: 11.5px; font-weight: 600; color: var(--text); margin-bottom: 2px; }
+.mqtt-sub-topic { font-family: var(--mono); font-size: 8.5px; color: var(--teal); }
+
+.qos-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  margin-top: 14px;
+}
+.qos-table th {
+  background: var(--s3);
+  border: 1px solid var(--border);
+  padding: 7px 12px;
+  font-family: var(--mono);
+  font-size: 9px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+}
+.qos-table td {
+  border: 1px solid var(--border);
+  padding: 8px 12px;
+  color: var(--muted);
+  vertical-align: top;
+}
+.qos-table td.level { font-family: var(--mono); color: var(--teal); font-weight: 700; }
+.qos-table td strong { color: var(--text); }
+
+/* ── TRADEOFFS ── */
+.tradeoff-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 28px;
+}
+.tradeoff-card {
+  background: var(--s2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 18px;
+}
+.tradeoff-title {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.tradeoff-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 6px;
+  line-height: 1.5;
+}
+.tradeoff-item::before {
+  content: '▸';
+  color: var(--border2);
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+.tradeoff-item strong { color: var(--text); }
+
+/* ── PRIORITY BOX ── */
+.priority-box {
+  background: var(--s2);
+  border: 1px solid var(--border2);
+  border-left: 4px solid var(--teal);
+  border-radius: 10px;
+  padding: 20px 24px;
+  margin-bottom: 14px;
+}
+.priority-box-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--teal);
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.priority-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.priority-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 12.5px;
+}
+.priority-num {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--teal);
+  background: rgba(0,212,170,0.1);
+  border: 1px solid rgba(0,212,170,0.2);
+  border-radius: 4px;
+  padding: 1px 7px;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+.priority-text { color: var(--muted); }
+.priority-text strong { color: var(--text); }
+
+/* ── FOOTER ── */
+.footer {
+  margin-top: 48px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.footer-note {
+  font-family: var(--mono);
+  font-size: 9.5px;
+  color: var(--dim);
+}
+.legend {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--mono);
+  font-size: 9px;
+  color: var(--muted);
+}
+</style>
+</head>
+<body>
+
+<!-- ── HEADER ────────────────────────────────────────── -->
+<div class="header">
+  <div class="header-eyebrow">Tech Stack Review — EV Charging Platform</div>
+  <h1>Final <em>Tech Stack</em><br>Decision Summary</h1>
+  <p class="header-sub">Consolidated from three rounds of discussion: initial recommendation → performance/security upgrade analysis → MQTT integration review.</p>
+  <div class="header-pills">
+    <span class="pill"><span class="dot" style="background:var(--teal)"></span>Flutter (Mobile + Web)</span>
+    <span class="pill"><span class="dot" style="background:var(--blue)"></span>Go (CSMS Backend)</span>
+    <span class="pill"><span class="dot" style="background:var(--orange)"></span>MQTT via EMQX</span>
+    <span class="pill"><span class="dot" style="background:var(--green)"></span>PostgreSQL + Redis Stack</span>
+    <span class="pill"><span class="dot" style="background:var(--purple)"></span>Fly.io (Singapore)</span>
+  </div>
+</div>
+
+<div class="body">
+
+<!-- ── ARCHITECTURE OVERVIEW ─────────────────────────── -->
+<div class="sh"><span class="sh-num">01</span><h2 class="sh-title">Full System Architecture</h2><div class="sh-line"></div></div>
+
+<div class="arch-flow">
+  <div class="arch-node">
+    <div class="arch-arrow"></div>
+    <div class="arch-node-icon">⚡</div>
+    <div class="arch-node-label">Hardware</div>
+    <div class="arch-node-name">AC Level 2<br>Chargers</div>
+    <div class="arch-node-tech">OCPP 1.6J<br>WebSocket out</div>
+  </div>
+  <div class="arch-node highlight">
+    <div class="arch-arrow"></div>
+    <div class="arch-node-icon">📡</div>
+    <div class="arch-node-label">Message Broker</div>
+    <div class="arch-node-name">EMQX<br>MQTT Broker</div>
+    <div class="arch-node-tech">WS → MQTT<br>Gateway</div>
+  </div>
+  <div class="arch-node">
+    <div class="arch-arrow"></div>
+    <div class="arch-node-icon">🖥</div>
+    <div class="arch-node-label">Core Backend</div>
+    <div class="arch-node-name">CSMS +<br>API Server</div>
+    <div class="arch-node-tech">Go + Fastify<br>MQTT subscriber</div>
+  </div>
+  <div class="arch-node">
+    <div class="arch-arrow"></div>
+    <div class="arch-node-icon">🗄</div>
+    <div class="arch-node-label">Data Layer</div>
+    <div class="arch-node-name">PostgreSQL<br>Redis Stack</div>
+    <div class="arch-node-tech">TimescaleDB<br>pgBouncer</div>
+  </div>
+  <div class="arch-node">
+    <div class="arch-node-icon">📱</div>
+    <div class="arch-node-label">Clients</div>
+    <div class="arch-node-name">Flutter Apps<br>+ Web</div>
+    <div class="arch-node-tech">iOS · Android<br>Web dashboards</div>
+  </div>
+</div>
+
+<!-- ── STACK BY LAYER ─────────────────────────────────── -->
+<div class="sh"><span class="sh-num">02</span><h2 class="sh-title">Stack by Layer — With Rationale</h2><div class="sh-line"></div></div>
+
+<div class="stack-grid">
+
+  <!-- Mobile + Web Frontend -->
+  <div class="stack-card">
+    <div class="stack-card-header">
+      <div class="stack-card-icon" style="background:rgba(59,130,246,0.15)">📱</div>
+      <div class="stack-card-info">
+        <div class="stack-card-layer">Frontend</div>
+        <div class="stack-card-name">Mobile App + Web Dashboards</div>
+      </div>
+      <span class="tag tag-upgrade">UPGRADED</span>
+    </div>
+    <div class="stack-card-body">
+      <div class="tech-chips">
+        <span class="tech-chip primary">Flutter</span>
+        <span class="tech-chip primary">Dart</span>
+        <span class="tech-chip">Flutter Web</span>
+        <span class="tech-chip">Riverpod</span>
+        <span class="tech-chip">Google Maps SDK</span>
+        <span class="tech-chip">go_router</span>
+      </div>
+      <div class="rationale">
+        <strong>Why Flutter over React Native:</strong> Compiles to native machine code — no JS bridge. Impeller rendering engine maintains consistent 60fps on mid-range Android devices. Single Dart codebase covers iOS, Android, <em>and</em> web dashboards — one team, one repo. Eliminates the need for a separate Next.js team for operator/host portals.<br><br>
+        <strong>Trade-off:</strong> Dart is less common in Indonesian freelance market. Add 4–6 weeks ramp-up if team doesn't know it.
+      </div>
+    </div>
+  </div>
+
+  <!-- CSMS + Backend -->
+  <div class="stack-card">
+    <div class="stack-card-header">
+      <div class="stack-card-icon" style="background:rgba(0,212,170,0.12)">🖥</div>
+      <div class="stack-card-info">
+        <div class="stack-card-layer">Backend / CSMS</div>
+        <div class="stack-card-name">Charging Station Management System</div>
+      </div>
+      <span class="tag tag-upgrade">UPGRADED</span>
+    </div>
+    <div class="stack-card-body">
+      <div class="tech-chips">
+        <span class="tech-chip primary">Go (Golang)</span>
+        <span class="tech-chip">goroutines</span>
+        <span class="tech-chip">Eclipse Paho MQTT</span>
+        <span class="tech-chip">BullMQ</span>
+        <span class="tech-chip">REST + WebSocket API</span>
+      </div>
+      <div class="rationale">
+        <strong>Why Go over Node.js:</strong> CSMS is a persistent WebSocket server managing simultaneous connections from every charger 24/7. Each charger = 1 goroutine. At 500 chargers, Go handles this trivially with minimal memory. Statically typed — an entire class of runtime crashes are caught at compile time. Critical for a financial transaction system.<br><br>
+        <strong>Most impactful single upgrade</strong> in the entire stack.
+      </div>
+    </div>
+  </div>
+
+  <!-- MQTT Broker -->
+  <div class="stack-card">
+    <div class="stack-card-header">
+      <div class="stack-card-icon" style="background:rgba(0,212,170,0.12)">📡</div>
+      <div class="stack-card-info">
+        <div class="stack-card-layer">Message Broker</div>
+        <div class="stack-card-name">MQTT Broker — EMQX</div>
+      </div>
+      <span class="tag tag-new">ADDED</span>
+    </div>
+    <div class="stack-card-body">
+      <div class="tech-chips">
+        <span class="tech-chip primary">EMQX Community</span>
+        <span class="tech-chip">MQTT 5.0</span>
+        <span class="tech-chip">QoS 0/1/2</span>
+        <span class="tech-chip">Last Will & Testament</span>
+        <span class="tech-chip">WS → MQTT Gateway</span>
+      </div>
+      <div class="rationale">
+        <strong>Why MQTT:</strong> Indonesian deployment reality — chargers on shared campus WiFi or 4G SIMs have unstable connections. MQTT's QoS + persistent sessions guarantee zero message loss on reconnect. Last Will & Testament auto-broadcasts "charger offline" without polling. Pub/sub decoupling means CSMS, analytics, alerting all subscribe independently — add new services without touching core code.<br><br>
+        <strong>Pattern:</strong> OCPP-over-WebSocket from charger → EMQX converts to MQTT topics internally. Chargers need no firmware changes.
+      </div>
+    </div>
+  </div>
+
+  <!-- Database -->
+  <div class="stack-card">
+    <div class="stack-card-header">
+      <div class="stack-card-icon" style="background:rgba(34,197,94,0.12)">🗄</div>
+      <div class="stack-card-info">
+        <div class="stack-card-layer">Data Layer</div>
+        <div class="stack-card-name">Database + Cache</div>
+      </div>
+      <span class="tag tag-add">ENHANCED</span>
+    </div>
+    <div class="stack-card-body">
+      <div class="tech-chips">
+        <span class="tech-chip primary">PostgreSQL</span>
+        <span class="tech-chip primary">Redis Stack</span>
+        <span class="tech-chip added">pgBouncer</span>
+        <span class="tech-chip added">TimescaleDB</span>
+        <span class="tech-chip">Geo Index (Redis)</span>
+      </div>
+      <div class="rationale">
+        <strong>PostgreSQL:</strong> Solid choice — kept as-is. Row Level Security (RLS) enforced to prevent hosts from querying each other's data at the database layer.<br><br>
+        <strong>Redis Stack</strong> (upgraded from plain Redis): Bundles RedisSearch + RedisJSON. Real-time charger availability queries near a lat/lng handled entirely in Redis geospatial index — no Postgres hit on every map refresh for 1,000 concurrent drivers.<br><br>
+        <strong>pgBouncer added:</strong> Go goroutines open many short-lived DB connections under load. pgBouncer prevents connection exhaustion without code changes.<br><br>
+        <strong>TimescaleDB:</strong> Extension on Postgres for MeterValues time-series — efficient compression and fast range queries on kWh data.
+      </div>
+    </div>
+  </div>
+
+  <!-- Auth -->
+  <div class="stack-card">
+    <div class="stack-card-header">
+      <div class="stack-card-icon" style="background:rgba(99,102,241,0.15)">🔐</div>
+      <div class="stack-card-info">
+        <div class="stack-card-layer">Authentication</div>
+        <div class="stack-card-name">Auth + Security</div>
+      </div>
+      <span class="tag tag-add">HARDENED</span>
+    </div>
+    <div class="stack-card-body">
+      <div class="tech-chips">
+        <span class="tech-chip primary">Supabase Auth</span>
+        <span class="tech-chip added">TOTP 2FA</span>
+        <span class="tech-chip added">Row Level Security</span>
+        <span class="tech-chip">JWT + Refresh</span>
+        <span class="tech-chip">WhatsApp OTP (Fonnte)</span>
+        <span class="tech-chip">IP Whitelist (Admin)</span>
+      </div>
+      <div class="rationale">
+        <strong>Supabase Auth kept</strong> — solid shortcut for MVP. Hardened with two additions:<br><br>
+        <strong>TOTP 2FA enforced</strong> (not optional) for operator and admin accounts — Google Authenticator / Authy. SMS OTP alone is not sufficient for accounts that can remotely stop chargers or trigger payouts.<br><br>
+        <strong>PostgreSQL Row Level Security:</strong> Database-level isolation — a host user cannot query another host's session data even if there's a bug in the API layer. Most robust multi-tenant data protection possible.
+      </div>
+    </div>
+  </div>
+
+  <!-- Payments -->
+  <div class="stack-card">
+    <div class="stack-card-header">
+      <div class="stack-card-icon" style="background:rgba(245,158,11,0.15)">💳</div>
+      <div class="stack-card-info">
+        <div class="stack-card-layer">Payments</div>
+        <div class="stack-card-name">Payment Gateway + Disbursement</div>
+      </div>
+      <span class="tag tag-keep">KEPT</span>
+    </div>
+    <div class="stack-card-body">
+      <div class="tech-chips">
+        <span class="tech-chip primary">Midtrans</span>
+        <span class="tech-chip primary">Xendit</span>
+        <span class="tech-chip">QRIS</span>
+        <span class="tech-chip">Virtual Account</span>
+        <span class="tech-chip">GoPay / OVO / Dana</span>
+        <span class="tech-chip">Xendit Disbursement</span>
+        <span class="tech-chip">Recurring Billing</span>
+      </div>
+      <div class="rationale">
+        <strong>Midtrans:</strong> QRIS + VA + e-wallet (GoPay, OVO, Dana) for driver sessions and wallet top-up.<br><br>
+        <strong>Xendit:</strong> Subscription recurring billing + host payout disbursement. Xendit's disbursement API is the cleanest solution for monthly bank transfers to host locations across any Indonesian bank.<br><br>
+        <strong>Regulatory note:</strong> In-app wallet capped at Rp 2 juta/user to remain under BI unregistered e-money threshold. Consult OJK before launch.
+      </div>
+    </div>
+  </div>
+
+  <!-- Notifications -->
+  <div class="stack-card">
+    <div class="stack-card-header">
+      <div class="stack-card-icon" style="background:rgba(168,85,247,0.15)">🔔</div>
+      <div class="stack-card-info">
+        <div class="stack-card-layer">Notifications</div>
+        <div class="stack-card-name">Push + Messaging</div>
+      </div>
+      <span class="tag tag-keep">KEPT</span>
+    </div>
+    <div class="stack-card-body">
+      <div class="tech-chips">
+        <span class="tech-chip primary">Firebase FCM</span>
+        <span class="tech-chip">WhatsApp Business API</span>
+        <span class="tech-chip">Fonnte (WA Gateway)</span>
+        <span class="tech-chip">Resend (Email)</span>
+      </div>
+      <div class="rationale">
+        <strong>Firebase FCM:</strong> Push notifications for charge complete, low balance, subscription renewal.<br><br>
+        <strong>WhatsApp Business:</strong> Session receipts, OTP, monthly statements. Indonesia's de-facto communication channel — higher open rate than email or SMS by a significant margin. Fonnte is a cost-effective WhatsApp Business API gateway popular with Indonesian developers.<br><br>
+        <strong>Resend:</strong> Transactional email for operator/host monthly statements and system alerts.
+      </div>
+    </div>
+  </div>
+
+  <!-- Infrastructure -->
+  <div class="stack-card">
+    <div class="stack-card-header">
+      <div class="stack-card-icon" style="background:rgba(239,68,68,0.12)">☁️</div>
+      <div class="stack-card-info">
+        <div class="stack-card-layer">Infrastructure</div>
+        <div class="stack-card-name">Hosting + DevOps</div>
+      </div>
+      <span class="tag tag-upgrade">UPGRADED</span>
+    </div>
+    <div class="stack-card-body">
+      <div class="tech-chips">
+        <span class="tech-chip primary">Fly.io (Singapore)</span>
+        <span class="tech-chip">Cloudflare</span>
+        <span class="tech-chip">AWS S3</span>
+        <span class="tech-chip">Sentry</span>
+        <span class="tech-chip">Docker</span>
+        <span class="tech-chip">GitHub Actions</span>
+      </div>
+      <div class="rationale">
+        <strong>Fly.io over Railway/Render:</strong> Built for persistent, long-running servers — exactly what CSMS is. WebSocket connections are first-class citizens. Singapore region = lowest latency to Indonesia. Per-request CPU scaling. Railway occasionally kills idle long-lived connections — fatal for a 24/7 charger CSMS.<br><br>
+        <strong>Cloudflare:</strong> CDN + DDoS protection + WAF for all public-facing APIs.<br><br>
+        <strong>EMQX Cloud (Singapore):</strong> Managed MQTT broker, ~$20/month for Phase 1 load.
+      </div>
+    </div>
+  </div>
+
+</div><!-- /stack-grid -->
+
+<!-- ── MQTT DEEP DIVE ──────────────────────────────────── -->
+<div class="sh"><span class="sh-num">03</span><h2 class="sh-title">MQTT Integration — How It Works</h2><div class="sh-line"></div></div>
+
+<div class="mqtt-flow">
+  <div class="mqtt-flow-title">Message Flow: Charger → EMQX → Subscribers</div>
+  <div class="flow-diagram">
+    <div class="flow-node">
+      <div class="flow-node-icon">⚡</div>
+      <div class="flow-node-name">Charger</div>
+      <div class="flow-node-sub">OCPP 1.6J<br>WebSocket</div>
+    </div>
+    <div class="flow-connector">
+      <div class="flow-arrow">→</div>
+      <div class="flow-label">WS / OCPP</div>
+    </div>
+    <div class="flow-node broker">
+      <div class="flow-node-icon">📡</div>
+      <div class="flow-node-name">EMQX Broker</div>
+      <div class="flow-node-sub">WS→MQTT<br>gateway</div>
+    </div>
+    <div class="flow-connector">
+      <div class="flow-arrow">→</div>
+      <div class="flow-label">MQTT topics</div>
+    </div>
+    <div class="flow-node">
+      <div class="flow-node-icon">🖥</div>
+      <div class="flow-node-name">CSMS (Go)</div>
+      <div class="flow-node-sub">subscriber<br>session logic</div>
+    </div>
+    <div class="flow-connector">
+      <div class="flow-arrow">→</div>
+      <div class="flow-label">REST / WS</div>
+    </div>
+    <div class="flow-node">
+      <div class="flow-node-icon">📱</div>
+      <div class="flow-node-name">Flutter Apps</div>
+      <div class="flow-node-sub">driver · operator<br>host · admin</div>
+    </div>
+  </div>
+
+  <div class="mqtt-subscribers">
+    <div class="mqtt-sub">
+      <div class="mqtt-sub-name">🖥 CSMS</div>
+      <div class="mqtt-sub-topic">charger/+/ocpp</div>
+    </div>
+    <div class="mqtt-sub">
+      <div class="mqtt-sub-name">📊 Analytics</div>
+      <div class="mqtt-sub-topic">charger/+/meter</div>
+    </div>
+    <div class="mqtt-sub">
+      <div class="mqtt-sub-name">🚨 Alerts</div>
+      <div class="mqtt-sub-topic">charger/+/status</div>
+    </div>
+    <div class="mqtt-sub">
+      <div class="mqtt-sub-name">📡 Dashboard</div>
+      <div class="mqtt-sub-topic">charger/+/live</div>
+    </div>
+  </div>
+</div>
+
+<table class="qos-table">
+  <thead>
+    <tr><th>QoS Level</th><th>Guarantee</th><th>Used For</th><th>Why</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td class="level">QoS 0</td>
+      <td><strong>Fire and forget</strong></td>
+      <td>Heartbeats, live dashboard status</td>
+      <td>Losing one heartbeat is fine — next arrives in 60s</td>
+    </tr>
+    <tr>
+      <td class="level">QoS 1</td>
+      <td><strong>At least once</strong></td>
+      <td>MeterValues, StatusNotification</td>
+      <td>kWh data must arrive even if connection drops mid-session</td>
+    </tr>
+    <tr>
+      <td class="level">QoS 2</td>
+      <td><strong>Exactly once</strong></td>
+      <td>StartTransaction, StopTransaction</td>
+      <td>Billing events must never be duplicated or lost — financial accuracy</td>
+    </tr>
+  </tbody>
+</table>
+
+<!-- ── DECISION SUMMARY TABLE ─────────────────────────── -->
+<div class="sh"><span class="sh-num">04</span><h2 class="sh-title">Decision Summary — Original vs Final</h2><div class="sh-line"></div></div>
+
+<table class="decision-table">
+  <thead>
+    <tr><th>Layer</th><th>Original (v1)</th><th>Final Recommendation</th><th>Decision</th><th>Primary Reason</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td class="layer">Mobile App</td>
+      <td class="orig">React Native + Expo</td>
+      <td class="rec">Flutter (Dart)</td>
+      <td><span class="tag tag-upgrade">UPGRADE</span></td>
+      <td class="why">Native compile, 60fps on mid-range Android, <strong>single codebase for mobile + web dashboards</strong></td>
+    </tr>
+    <tr>
+      <td class="layer">Web Dashboards</td>
+      <td class="orig">Next.js 14 + Tailwind</td>
+      <td class="rec">Flutter Web (unified)</td>
+      <td><span class="tag tag-upgrade">UPGRADE</span></td>
+      <td class="why"><strong>Eliminate separate web team</strong> if using Flutter — one codebase for operator/host portals</td>
+    </tr>
+    <tr>
+      <td class="layer">CSMS Backend</td>
+      <td class="orig">Node.js + Fastify</td>
+      <td class="rec">Go (Golang)</td>
+      <td><span class="tag tag-upgrade">UPGRADE</span></td>
+      <td class="why"><strong>Most impactful change.</strong> Goroutines = 500 charger connections trivially. Static types = fewer prod crashes in financial logic</td>
+    </tr>
+    <tr>
+      <td class="layer">Message Transport</td>
+      <td class="orig">WebSocket only</td>
+      <td class="rec">EMQX (MQTT broker)</td>
+      <td><span class="tag tag-new">ADDED</span></td>
+      <td class="why"><strong>Indonesian WiFi reality.</strong> QoS 2 for billing events, LWT for offline detection, pub/sub decoupling for services</td>
+    </tr>
+    <tr>
+      <td class="layer">Database</td>
+      <td class="orig">PostgreSQL + TimescaleDB</td>
+      <td class="rec">PostgreSQL + TimescaleDB + pgBouncer + RLS</td>
+      <td><span class="tag tag-add">ENHANCED</span></td>
+      <td class="why">pgBouncer prevents connection exhaustion under Go load. <strong>RLS = database-level multi-tenant isolation</strong></td>
+    </tr>
+    <tr>
+      <td class="layer">Cache</td>
+      <td class="orig">Redis</td>
+      <td class="rec">Redis Stack</td>
+      <td><span class="tag tag-upgrade">UPGRADE</span></td>
+      <td class="why"><strong>Geospatial charger queries</strong> in Redis — no Postgres hit per map load for 1,000 concurrent drivers</td>
+    </tr>
+    <tr>
+      <td class="layer">Auth</td>
+      <td class="orig">Supabase Auth</td>
+      <td class="rec">Supabase Auth + TOTP 2FA enforced</td>
+      <td><span class="tag tag-add">HARDENED</span></td>
+      <td class="why">TOTP mandatory (not optional) for operator/admin. Remote charger control + payouts need hardware 2FA</td>
+    </tr>
+    <tr>
+      <td class="layer">Payments</td>
+      <td class="orig">Midtrans + Xendit</td>
+      <td class="rec">Midtrans + Xendit</td>
+      <td><span class="tag tag-keep">KEPT</span></td>
+      <td class="why">Correct choice from day one. Covers all required Indonesian payment methods</td>
+    </tr>
+    <tr>
+      <td class="layer">Notifications</td>
+      <td class="orig">FCM + WhatsApp + Resend</td>
+      <td class="rec">FCM + WhatsApp (Fonnte) + Resend</td>
+      <td><span class="tag tag-keep">KEPT</span></td>
+      <td class="why">Correct. Fonnte specified as cost-effective WA Business gateway for Indonesian devs</td>
+    </tr>
+    <tr>
+      <td class="layer">Infrastructure</td>
+      <td class="orig">Railway / Render</td>
+      <td class="rec">Fly.io (Singapore)</td>
+      <td><span class="tag tag-upgrade">UPGRADE</span></td>
+      <td class="why">Railway can kill idle persistent connections — <strong>fatal for CSMS.</strong> Fly.io built for long-running WebSocket servers</td>
+    </tr>
+    <tr>
+      <td class="layer">Maps</td>
+      <td class="orig">Google Maps Platform</td>
+      <td class="rec">Google Maps Platform</td>
+      <td><span class="tag tag-keep">KEPT</span></td>
+      <td class="why">No better alternative for Indonesia coverage and reliability</td>
+    </tr>
+  </tbody>
+</table>
+
+<!-- ── TRADE-OFFS ──────────────────────────────────────── -->
+<div class="sh"><span class="sh-num">05</span><h2 class="sh-title">Key Trade-offs to Know</h2><div class="sh-line"></div></div>
+
+<div class="tradeoff-grid">
+  <div class="tradeoff-card">
+    <div class="tradeoff-title">📱 Flutter — The Catch</div>
+    <div class="tradeoff-item"><strong>Dart fluency:</strong> Less common than JS in Indonesian freelance market. Expect 4–6 week ramp-up for a JS-native team.</div>
+    <div class="tradeoff-item"><strong>Flutter Web maturity:</strong> More capable than a year ago but still not as polished as Next.js for complex data tables. Fine for operator/host portals at MVP scale.</div>
+    <div class="tradeoff-item"><strong>Mitigation:</strong> If team is JS-native and timeline is hard, keep React Native for mobile + Next.js for web. Flutter is the long-term play.</div>
+  </div>
+  <div class="tradeoff-card">
+    <div class="tradeoff-title">🖥 Go — The Catch</div>
+    <div class="tradeoff-item"><strong>Go devs:</strong> Harder to find in tier-2 cities. Junior Go devs rare locally.</div>
+    <div class="tradeoff-item"><strong>But:</strong> CSMS is a single service written once and rarely changed. Worth the hiring effort for this component specifically.</div>
+    <div class="tradeoff-item"><strong>Mitigation:</strong> Use remote Go developer (Toptal, Upwork). Cost-effective compared to the long-term operational risk of Node.js CSMS under load.</div>
+  </div>
+  <div class="tradeoff-card">
+    <div class="tradeoff-title">📡 MQTT — The Catch</div>
+    <div class="tradeoff-item"><strong>Budget chargers:</strong> Most Tokopedia wallboxes only support OCPP-over-WebSocket, not native MQTT. Require the EMQX gateway pattern.</div>
+    <div class="tradeoff-item"><strong>Added complexity:</strong> EMQX adds one more infrastructure component to manage and monitor.</div>
+    <div class="tradeoff-item"><strong>Mitigation:</strong> Use EMQX Cloud (managed) — no self-hosting needed at Phase 1 scale. ~$20/month.</div>
+  </div>
+  <div class="tradeoff-card">
+    <div class="tradeoff-title">☁️ Fly.io — The Catch</div>
+    <div class="tradeoff-item"><strong>Less familiar:</strong> Indonesian developers are more comfortable with DigitalOcean or AWS. Fly.io is newer.</div>
+    <div class="tradeoff-item"><strong>Alternative:</strong> DigitalOcean App Platform (Singapore region) is a solid fallback — familiar to local devs, persistent WebSocket support, competitive pricing.</div>
+    <div class="tradeoff-item"><strong>Mitigation:</strong> Either works. If team prefers DO, use that. Core priority is Singapore region + persistent connection support.</div>
+  </div>
+</div>
+
+<!-- ── PRIORITY ORDER ─────────────────────────────────── -->
+<div class="sh"><span class="sh-num">06</span><h2 class="sh-title">Implementation Priority Order</h2><div class="sh-line"></div></div>
+
+<div class="priority-box">
+  <div class="priority-box-title">⚡ If resources are limited — implement in this order</div>
+  <div class="priority-list">
+    <div class="priority-item">
+      <span class="priority-num">01</span>
+      <div class="priority-text"><strong>Go for the CSMS</strong> — most impactful upgrade. The entire platform depends on this being reliable. Non-negotiable.</div>
+    </div>
+    <div class="priority-item">
+      <span class="priority-num">02</span>
+      <div class="priority-text"><strong>EMQX MQTT broker</strong> — before deploying first charger. Indonesian connectivity conditions make this essential, not optional.</div>
+    </div>
+    <div class="priority-item">
+      <span class="priority-num">03</span>
+      <div class="priority-text"><strong>pgBouncer + RLS on PostgreSQL</strong> — before going multi-tenant. Cheap to add early, painful to retrofit later.</div>
+    </div>
+    <div class="priority-item">
+      <span class="priority-num">04</span>
+      <div class="priority-text"><strong>TOTP 2FA on operator/admin accounts</strong> — before first real payout is processed. Security baseline for financial operations.</div>
+    </div>
+    <div class="priority-item">
+      <span class="priority-num">05</span>
+      <div class="priority-text"><strong>Flutter vs React Native decision</strong> — make this before writing a single line of frontend code. Switching later is expensive. If in doubt and team is JS-native: React Native now, migrate to Flutter at Phase 2.</div>
+    </div>
+    <div class="priority-item">
+      <span class="priority-num">06</span>
+      <div class="priority-text"><strong>Redis Stack + geospatial index</strong> — can be added after MVP launch once driver app map load becomes a bottleneck. Not day-one critical.</div>
+    </div>
+  </div>
+</div>
+
+<div class="footer">
+  <div class="footer-note">Tech Stack Summary v1.0 · EV Charging Platform · March 2026 · Internal Use</div>
+  <div class="legend">
+    <span class="legend-item"><span class="tag tag-upgrade">UPGRADE</span> Better than original</span>
+    <span class="legend-item"><span class="tag tag-new">ADDED</span> New component</span>
+    <span class="legend-item"><span class="tag tag-add">ENHANCED</span> Original + additions</span>
+    <span class="legend-item"><span class="tag tag-keep">KEPT</span> Original was correct</span>
+  </div>
+</div>
+
+</div><!-- /body -->
+</body>
+</html>

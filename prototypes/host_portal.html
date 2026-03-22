@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Maya Charge — Portal Host</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+:root {
+  --terra: #C4562A; --terra2: #D9764A; --terra-l: #EFA882; --terra-p: #F7DDD0;
+  --teal:  #1A8C7A; --teal2:  #24B89E;
+  --earth: #2C1810; --earth2: #4A2C1E;
+  --gold:  #D4A24C; --green: #22C55E; --red: #EF4444; --orange: #F97316;
+  --bg:    #F5EDE8; --white: #FFFAF7; --card: #FFFAF7;
+  --muted: #9A7B6E; --border: #EDD9CF;
+  --sidebar-w: 220px;
+  --sans: 'Sora', sans-serif;
+  --mono: 'JetBrains Mono', monospace;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+body { font-family: var(--sans); background: var(--bg); color: var(--earth); font-size: 13px; display: flex; overflow: hidden; }
+
+/* ── SIDEBAR ── */
+.sidebar {
+  width: var(--sidebar-w);
+  background: linear-gradient(175deg, var(--teal) 0%, #12695c 100%);
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  position: relative;
+  overflow: hidden;
+}
+.sidebar::before {
+  content: '';
+  position: absolute;
+  bottom: -80px; right: -60px;
+  width: 220px; height: 220px;
+  background: radial-gradient(circle, rgba(255,255,255,.08) 0%, transparent 65%);
+  pointer-events: none;
+}
+.sidebar-brand {
+  padding: 24px 20px 20px;
+  border-bottom: 1px solid rgba(255,255,255,.12);
+  margin-bottom: 8px;
+}
+.sidebar-logo { font-size: 20px; font-weight: 800; color: white; letter-spacing: -.02em; }
+.sidebar-logo span { color: rgba(255,255,255,.5); }
+.sidebar-host-badge {
+  display: inline-block;
+  margin-top: 6px;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  background: rgba(255,255,255,.15);
+  border: 1px solid rgba(255,255,255,.2);
+  color: rgba(255,255,255,.8);
+  padding: 3px 9px;
+  border-radius: 6px;
+}
+.nav-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px;
+  margin: 2px 10px;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all .2s;
+  color: rgba(255,255,255,.55);
+  font-size: 13px;
+  font-weight: 500;
+}
+.nav-link:hover { background: rgba(255,255,255,.08); color: rgba(255,255,255,.85); }
+.nav-link.active { background: rgba(255,255,255,.15); color: white; border: 1px solid rgba(255,255,255,.2); }
+.nav-icon { font-size: 16px; width: 22px; text-align: center; }
+.sidebar-footer { margin-top: auto; padding: 16px 10px; border-top: 1px solid rgba(255,255,255,.1); }
+.sidebar-user { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 12px; }
+.user-avatar { width: 32px; height: 32px; background: rgba(255,255,255,.2); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 14px; color: white; font-weight: 700; }
+.user-name { font-size: 12px; font-weight: 600; color: rgba(255,255,255,.85); }
+.user-org  { font-size: 10px; color: rgba(255,255,255,.4); }
+
+/* ── MAIN ── */
+.main { flex: 1; height: 100vh; overflow-y: auto; display: flex; flex-direction: column; }
+.main::-webkit-scrollbar { width: 6px; }
+.main::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+.topbar { background: var(--white); border-bottom: 1px solid var(--border); padding: 14px 28px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 50; }
+.topbar-title { font-size: 17px; font-weight: 700; color: var(--earth); }
+.topbar-right { display: flex; align-items: center; gap: 10px; }
+.topbar-date { font-family: var(--mono); font-size: 11px; color: var(--muted); background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 6px 12px; }
+.dl-btn { background: var(--teal); color: white; border: none; border-radius: 10px; padding: 8px 16px; font-size: 12px; font-weight: 600; cursor: pointer; font-family: var(--sans); transition: all .2s; }
+.dl-btn:hover { background: var(--teal2); }
+
+/* ── PAGES ── */
+.page { display: none; padding: 24px 28px; flex: 1; }
+.page.active { display: block; }
+
+/* ── WELCOME BANNER ── */
+.welcome-banner {
+  background: linear-gradient(135deg, var(--teal) 0%, #12695c 100%);
+  border-radius: 20px;
+  padding: 28px 32px;
+  margin-bottom: 24px;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.welcome-banner::before {
+  content: '';
+  position: absolute;
+  top: -60px; right: -40px;
+  width: 240px; height: 240px;
+  background: radial-gradient(circle, rgba(255,255,255,.08) 0%, transparent 65%);
+}
+.welcome-text h2 { font-size: 22px; font-weight: 800; color: white; margin-bottom: 4px; }
+.welcome-text p  { font-size: 13px; color: rgba(255,255,255,.6); }
+.welcome-stat { text-align: center; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.15); border-radius: 14px; padding: 14px 20px; }
+.ws-val { font-size: 24px; font-weight: 800; color: white; }
+.ws-label { font-size: 10px; color: rgba(255,255,255,.5); margin-top: 2px; text-transform: uppercase; letter-spacing: .08em; }
+
+/* ── METRIC CARDS ── */
+.metric-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 24px; }
+.metric-card { background: var(--white); border-radius: 16px; padding: 18px; border: 1.5px solid var(--border); }
+.metric-icon { font-size: 20px; margin-bottom: 10px; }
+.metric-val { font-size: 24px; font-weight: 800; color: var(--earth); line-height: 1; margin-bottom: 3px; }
+.metric-label { font-size: 11px; color: var(--muted); margin-bottom: 6px; }
+.metric-trend { font-size: 11px; font-weight: 600; }
+.metric-trend.up   { color: var(--green); }
+.metric-trend.down { color: var(--red); }
+.metric-trend.neutral { color: var(--muted); }
+
+/* ── REVENUE BREAKDOWN ── */
+.revenue-row { display: grid; grid-template-columns: 1.6fr 1fr; gap: 16px; margin-bottom: 24px; }
+.rev-card { background: var(--white); border-radius: 18px; padding: 20px; border: 1.5px solid var(--border); }
+.rev-card-title { font-size: 14px; font-weight: 700; color: var(--earth); margin-bottom: 16px; }
+
+/* Stacked bar breakdown */
+.breakdown-bar { height: 20px; border-radius: 8px; overflow: hidden; display: flex; margin-bottom: 12px; }
+.bb-seg { height: 100%; transition: width .8s ease; }
+.breakdown-legend { display: flex; flex-direction: column; gap: 8px; }
+.bl-item { display: flex; align-items: center; gap: 8px; font-size: 12px; }
+.bl-dot { width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0; }
+.bl-label { color: var(--muted); flex: 1; }
+.bl-val { font-weight: 700; color: var(--earth); }
+.bl-pct { font-size: 10px; color: var(--muted); }
+
+/* Mini line chart */
+.mini-line { width: 100%; height: 80px; }
+
+/* ── PAYOUT TIMELINE ── */
+.payout-card { background: var(--white); border-radius: 18px; padding: 20px; border: 1.5px solid var(--border); margin-bottom: 24px; }
+.payout-card-title { font-size: 14px; font-weight: 700; color: var(--earth); margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; }
+.payout-card-title span { font-size: 11px; font-weight: 500; color: var(--muted); }
+
+.timeline { display: flex; flex-direction: column; gap: 0; }
+.tl-item { display: flex; align-items: flex-start; gap: 14px; position: relative; padding-bottom: 20px; }
+.tl-item:last-child { padding-bottom: 0; }
+.tl-item::before {
+  content: '';
+  position: absolute;
+  left: 15px;
+  top: 32px;
+  bottom: 0;
+  width: 2px;
+  background: var(--border);
+}
+.tl-item:last-child::before { display: none; }
+.tl-dot { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 14px; flex-shrink: 0; z-index: 1; }
+.tl-dot.paid    { background: rgba(34,197,94,.15); border: 2px solid var(--green); }
+.tl-dot.pending { background: rgba(249,115,22,.12); border: 2px solid var(--orange); }
+.tl-dot.future  { background: var(--bg); border: 2px dashed var(--border); }
+.tl-content { flex: 1; }
+.tl-period { font-size: 13px; font-weight: 700; color: var(--earth); }
+.tl-amount { font-size: 16px; font-weight: 800; color: var(--teal); margin: 2px 0; }
+.tl-meta   { font-size: 11px; color: var(--muted); }
+.tl-badge { font-size: 10px; font-weight: 700; padding: 3px 9px; border-radius: 8px; }
+.tl-badge.paid    { background: rgba(34,197,94,.12); color: var(--green); }
+.tl-badge.pending { background: rgba(249,115,22,.1);  color: var(--orange); }
+.tl-badge.future  { background: var(--bg); color: var(--muted); border: 1px solid var(--border); }
+
+/* ── CHARGER STATUS ── */
+.charger-status-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 24px; }
+.cs-card { background: var(--white); border-radius: 16px; padding: 18px; border: 1.5px solid var(--border); }
+.cs-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; }
+.cs-id { font-family: var(--mono); font-size: 11px; color: var(--muted); margin-bottom: 2px; }
+.cs-name { font-size: 13px; font-weight: 700; color: var(--earth); }
+.cs-badge { font-size: 10px; font-weight: 700; padding: 3px 9px; border-radius: 8px; }
+.cs-badge.available { background: rgba(26,140,122,.12); color: var(--teal); }
+.cs-badge.charging  { background: rgba(196,86,42,.1);   color: var(--terra); animation: pulse 2s ease infinite; }
+.cs-badge.offline   { background: rgba(154,123,110,.1); color: var(--muted); }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.5} }
+.cs-stats { display: flex; gap: 12px; }
+.cs-stat { flex: 1; background: var(--bg); border-radius: 10px; padding: 10px; text-align: center; }
+.cs-stat-val { font-size: 14px; font-weight: 700; color: var(--earth); }
+.cs-stat-label { font-size: 9.5px; color: var(--muted); margin-top: 2px; }
+.cs-power-bar { height: 4px; background: var(--border); border-radius: 2px; margin-top: 10px; overflow: hidden; }
+.cs-power-fill { height: 100%; background: linear-gradient(to right, var(--teal), var(--teal2)); border-radius: 2px; transition: width 1s ease; }
+
+/* ── SESSIONS TABLE ── */
+.table-card { background: var(--white); border-radius: 18px; border: 1.5px solid var(--border); overflow: hidden; margin-bottom: 24px; }
+.table-header { padding: 16px 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); }
+.table-header-title { font-size: 14px; font-weight: 700; color: var(--earth); }
+.data-table { width: 100%; border-collapse: collapse; }
+.data-table th { background: var(--bg); padding: 10px 16px; text-align: left; font-size: 10px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; border-bottom: 1px solid var(--border); }
+.data-table td { padding: 12px 16px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+.data-table tr:last-child td { border-bottom: none; }
+.data-table tr:hover td { background: var(--bg); }
+.td-mono { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+.td-amount { font-weight: 700; color: var(--teal); }
+.badge-paid { background: rgba(34,197,94,.12); color: var(--green); font-size: 10px; font-weight: 700; padding: 3px 9px; border-radius: 8px; }
+.badge-live { background: rgba(196,86,42,.1); color: var(--terra); font-size: 10px; font-weight: 700; padding: 3px 9px; border-radius: 8px; animation: pulse 2s ease infinite; }
+
+/* ── CONTRACT PAGE ── */
+.contract-card { background: var(--white); border-radius: 18px; padding: 24px; border: 1.5px solid var(--border); margin-bottom: 16px; }
+.contract-header { display: flex; align-items: center; gap: 14px; margin-bottom: 20px; padding-bottom: 16px; border-bottom: 1px solid var(--border); }
+.contract-icon { width: 48px; height: 48px; background: rgba(26,140,122,.1); border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 22px; }
+.contract-name { font-size: 17px; font-weight: 800; color: var(--earth); }
+.contract-id { font-family: var(--mono); font-size: 10px; color: var(--muted); margin-top: 2px; }
+.contract-terms { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.ct-item { background: var(--bg); border-radius: 12px; padding: 14px; }
+.ct-label { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; margin-bottom: 4px; }
+.ct-value { font-size: 16px; font-weight: 800; color: var(--earth); }
+.ct-value.teal { color: var(--teal); }
+.ct-value.terra { color: var(--terra); }
+.ct-sub { font-size: 10px; color: var(--muted); margin-top: 2px; }
+
+.contract-signed { display: flex; align-items: center; gap: 8px; margin-top: 16px; padding: 12px 16px; background: rgba(34,197,94,.06); border: 1px solid rgba(34,197,94,.2); border-radius: 12px; font-size: 12px; color: var(--green); }
+
+/* ── PLN INFO ── */
+.pln-card { background: var(--white); border-radius: 18px; padding: 20px; border: 1.5px solid var(--border); }
+.pln-title { font-size: 14px; font-weight: 700; color: var(--earth); margin-bottom: 14px; }
+.pln-row { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+.pln-row:last-child { border-bottom: none; }
+.pln-label { color: var(--muted); }
+.pln-value { font-weight: 600; color: var(--earth); }
+.pln-value.teal { color: var(--teal); }
+</style>
+</head>
+<body>
+
+<!-- ── SIDEBAR ── -->
+<aside class="sidebar">
+  <div class="sidebar-brand">
+    <div class="sidebar-logo"><span>M</span>aya Charge</div>
+    <div class="sidebar-host-badge">🏛 Portal Host</div>
+  </div>
+
+  <div style="padding:0 10px;margin-bottom:4px">
+    <div style="font-size:9.5px;color:rgba(255,255,255,.3);letter-spacing:.14em;text-transform:uppercase;font-weight:600;padding:12px 10px 4px">Ringkasan</div>
+    <div class="nav-link active" onclick="showPage('overview', this)">
+      <span class="nav-icon">📊</span> Overview
+    </div>
+    <div class="nav-link" onclick="showPage('payouts', this)">
+      <span class="nav-icon">💸</span> Pembayaran
+    </div>
+
+    <div style="font-size:9.5px;color:rgba(255,255,255,.3);letter-spacing:.14em;text-transform:uppercase;font-weight:600;padding:12px 10px 4px">Operasional</div>
+    <div class="nav-link" onclick="showPage('chargers', this)">
+      <span class="nav-icon">⚡</span> Status Charger
+    </div>
+    <div class="nav-link" onclick="showPage('sessions', this)">
+      <span class="nav-icon">🔋</span> Sesi Pengisian
+    </div>
+
+    <div style="font-size:9.5px;color:rgba(255,255,255,.3);letter-spacing:.14em;text-transform:uppercase;font-weight:600;padding:12px 10px 4px">Akun</div>
+    <div class="nav-link" onclick="showPage('contract', this)">
+      <span class="nav-icon">📄</span> Kontrak
+    </div>
+    <div class="nav-link" onclick="showPage('overview', this)">
+      <span class="nav-icon">🏛</span> Info Lokasi
+    </div>
+  </div>
+
+  <div class="sidebar-footer">
+    <div class="sidebar-user">
+      <div class="user-avatar">UMY</div>
+      <div>
+        <div class="user-name">Dwi Hartanto</div>
+        <div class="user-org">UMY · Host Admin</div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- ── MAIN ── -->
+<main class="main">
+
+  <div class="topbar">
+    <div class="topbar-title" id="topbar-title">Overview</div>
+    <div class="topbar-right">
+      <span class="topbar-date">Maret 2026</span>
+      <button class="dl-btn" onclick="alert('Unduh laporan PDF...')">↓ Laporan PDF</button>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════
+       PAGE: OVERVIEW
+  ═══════════════════════════════ -->
+  <div class="page active" id="page-overview">
+
+    <div class="welcome-banner">
+      <div class="welcome-text">
+        <h2>Selamat datang, Pak Dwi 👋</h2>
+        <p>Parkir UMY · 2 charger aktif · Periode: Maret 2026</p>
+      </div>
+      <div style="display:flex;gap:12px;position:relative;z-index:1">
+        <div class="welcome-stat">
+          <div class="ws-val">Rp 294rb</div>
+          <div class="ws-label">Share Bulan Ini</div>
+        </div>
+        <div class="welcome-stat">
+          <div class="ws-val">84 sesi</div>
+          <div class="ws-label">Total Sesi</div>
+        </div>
+        <div class="welcome-stat">
+          <div class="ws-val">68%</div>
+          <div class="ws-label">Utilisasi</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="metric-grid">
+      <div class="metric-card">
+        <div class="metric-icon">💰</div>
+        <div class="metric-val" style="color:var(--teal)">Rp 294.400</div>
+        <div class="metric-label">Bagian Anda (20%)</div>
+        <div class="metric-trend up">↑ +21% vs Februari</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-icon">⚡</div>
+        <div class="metric-val">736 kWh</div>
+        <div class="metric-label">Energi Tersalurkan</div>
+        <div class="metric-trend up">↑ +18% vs Februari</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-icon">🔋</div>
+        <div class="metric-val">84</div>
+        <div class="metric-label">Total Sesi</div>
+        <div class="metric-trend neutral">Rata-rata 2.8 sesi/hari</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-icon">⏱</div>
+        <div class="metric-val">52 mnt</div>
+        <div class="metric-label">Durasi Rata-rata</div>
+        <div class="metric-trend neutral">8.8 kWh/sesi rata-rata</div>
+      </div>
+    </div>
+
+    <div class="revenue-row">
+      <!-- Revenue breakdown -->
+      <div class="rev-card">
+        <div class="rev-card-title">Rincian Pendapatan Bruto — Rp 1.840.000</div>
+        <div class="breakdown-bar">
+          <div class="bb-seg" style="width:70%;background:var(--teal)"></div>
+          <div class="bb-seg" style="width:16%;background:var(--terra)"></div>
+          <div class="bb-seg" style="width:14%;background:var(--border)"></div>
+        </div>
+        <div class="breakdown-legend">
+          <div class="bl-item">
+            <div class="bl-dot" style="background:var(--teal)"></div>
+            <span class="bl-label">Bagian Anda (Host Share)</span>
+            <span class="bl-val">Rp 294.400</span>
+            <span class="bl-pct">16%</span>
+          </div>
+          <div class="bl-item">
+            <div class="bl-dot" style="background:var(--terra)"></div>
+            <span class="bl-label">Net Operator</span>
+            <span class="bl-val">Rp 1.177.600</span>
+            <span class="bl-pct">64%</span>
+          </div>
+          <div class="bl-item">
+            <div class="bl-dot" style="background:var(--border)"></div>
+            <span class="bl-label">Platform Fee (Maya)</span>
+            <span class="bl-val">Rp 184.000</span>
+            <span class="bl-pct">10%</span>
+          </div>
+        </div>
+        <div style="margin-top:14px;padding:12px;background:rgba(26,140,122,.06);border:1px solid rgba(26,140,122,.2);border-radius:12px;font-size:12px;color:var(--teal)">
+          📌 Pembayaran bulan ini akan dikirim pada <strong>1 April 2026</strong> ke rekening BCA ****4891
+        </div>
+      </div>
+
+      <!-- Mini chart: daily sessions -->
+      <div class="rev-card">
+        <div class="rev-card-title">Sesi Harian (7 hari terakhir)</div>
+        <svg class="mini-line" viewBox="0 0 200 80">
+          <defs>
+            <linearGradient id="lineGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#1A8C7A" stop-opacity="0.2"/>
+              <stop offset="100%" stop-color="#1A8C7A" stop-opacity="0"/>
+            </linearGradient>
+          </defs>
+          <polyline points="0,60 28,50 56,35 84,40 112,20 140,28 200,15"
+            fill="none" stroke="var(--teal)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <polyline points="0,60 28,50 56,35 84,40 112,20 140,28 200,15 200,80 0,80"
+            fill="url(#lineGrad)" stroke="none"/>
+          <!-- dots -->
+          <circle cx="0"   cy="60" r="3" fill="var(--teal)"/>
+          <circle cx="28"  cy="50" r="3" fill="var(--teal)"/>
+          <circle cx="56"  cy="35" r="3" fill="var(--teal)"/>
+          <circle cx="84"  cy="40" r="3" fill="var(--teal)"/>
+          <circle cx="112" cy="20" r="3" fill="var(--teal)"/>
+          <circle cx="140" cy="28" r="3" fill="var(--teal)"/>
+          <circle cx="200" cy="15" r="4" fill="var(--teal)" stroke="white" stroke-width="2"/>
+          <!-- x labels -->
+          <text x="0"   y="78" font-size="8" fill="#9A7B6E" text-anchor="middle" font-family="Sora">Sn</text>
+          <text x="28"  y="78" font-size="8" fill="#9A7B6E" text-anchor="middle" font-family="Sora">Sl</text>
+          <text x="56"  y="78" font-size="8" fill="#9A7B6E" text-anchor="middle" font-family="Sora">Rb</text>
+          <text x="84"  y="78" font-size="8" fill="#9A7B6E" text-anchor="middle" font-family="Sora">Km</text>
+          <text x="112" y="78" font-size="8" fill="#9A7B6E" text-anchor="middle" font-family="Sora">Jm</text>
+          <text x="140" y="78" font-size="8" fill="#9A7B6E" text-anchor="middle" font-family="Sora">Sb</text>
+          <text x="200" y="78" font-size="8" fill="#1A8C7A" text-anchor="middle" font-family="Sora" font-weight="700">Mg</text>
+        </svg>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px">
+          <div style="background:var(--bg);border-radius:10px;padding:10px;text-align:center">
+            <div style="font-size:16px;font-weight:800;color:var(--earth)">4.2</div>
+            <div style="font-size:10px;color:var(--muted)">Sesi/hari</div>
+          </div>
+          <div style="background:var(--bg);border-radius:10px;padding:10px;text-align:center">
+            <div style="font-size:16px;font-weight:800;color:var(--teal)">68%</div>
+            <div style="font-size:10px;color:var(--muted)">Utilisasi</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════
+       PAGE: PAYOUTS
+  ═══════════════════════════════ -->
+  <div class="page" id="page-payouts">
+    <div class="payout-card">
+      <div class="payout-card-title">
+        Riwayat Pembayaran
+        <span>Rekening: BCA ****4891 · A/N Universitas Muhammadiyah Yogyakarta</span>
+      </div>
+      <div class="timeline">
+        <div class="tl-item">
+          <div class="tl-dot paid">✓</div>
+          <div class="tl-content">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start">
+              <div>
+                <div class="tl-period">Februari 2026</div>
+                <div class="tl-amount">Rp 242.600</div>
+                <div class="tl-meta">76 sesi · 600.4 kWh · Gross Rp 1.513.000</div>
+              </div>
+              <span class="tl-badge paid">✓ Dibayar 1 Mar 2026</span>
+            </div>
+          </div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-dot paid">✓</div>
+          <div class="tl-content">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start">
+              <div>
+                <div class="tl-period">Januari 2026</div>
+                <div class="tl-amount">Rp 198.000</div>
+                <div class="tl-meta">62 sesi · 495.0 kWh · Gross Rp 1.237.500</div>
+              </div>
+              <span class="tl-badge paid">✓ Dibayar 1 Feb 2026</span>
+            </div>
+          </div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-dot pending">⏳</div>
+          <div class="tl-content">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start">
+              <div>
+                <div class="tl-period">Maret 2026 (Berjalan)</div>
+                <div class="tl-amount">Rp 294.400 <span style="font-size:12px;color:var(--muted);font-weight:400">(estimasi)</span></div>
+                <div class="tl-meta">84 sesi s.d. hari ini · 736 kWh</div>
+              </div>
+              <span class="tl-badge pending">⏳ Dibayar 1 Apr 2026</span>
+            </div>
+          </div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-dot future">○</div>
+          <div class="tl-content">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start">
+              <div>
+                <div class="tl-period">April 2026</div>
+                <div class="tl-amount" style="color:var(--muted)">Belum tersedia</div>
+                <div class="tl-meta">Periode belum dimulai</div>
+              </div>
+              <span class="tl-badge future">Mendatang</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Cumulative stats -->
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px">
+      <div class="metric-card">
+        <div class="metric-icon">💰</div>
+        <div class="metric-val" style="color:var(--teal);font-size:20px">Rp 735.000</div>
+        <div class="metric-label">Total Diterima (3 bulan)</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-icon">⚡</div>
+        <div class="metric-val" style="font-size:20px">1.831 kWh</div>
+        <div class="metric-label">Total Energi Tersalurkan</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-icon">🔋</div>
+        <div class="metric-val" style="font-size:20px">222 sesi</div>
+        <div class="metric-label">Total Sesi di Lokasi Anda</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════
+       PAGE: CHARGER STATUS
+  ═══════════════════════════════ -->
+  <div class="page" id="page-chargers">
+    <div style="margin-bottom:16px;display:flex;justify-content:space-between;align-items:center">
+      <div>
+        <div style="font-size:15px;font-weight:700;color:var(--earth)">Status Charger Real-time</div>
+        <div style="font-size:12px;color:var(--muted);margin-top:2px">Parkir UMY · Data diperbarui setiap 30 detik</div>
+      </div>
+      <div style="font-family:var(--mono);font-size:10px;color:var(--muted);background:var(--white);border:1px solid var(--border);border-radius:8px;padding:6px 12px">
+        Update: <span id="last-update">2 dtk lalu</span>
+      </div>
+    </div>
+
+    <div class="charger-status-grid">
+      <div class="cs-card">
+        <div class="cs-top">
+          <div>
+            <div class="cs-id">MC-MGL-001 · Slot A1</div>
+            <div class="cs-name">Charger 1 — Type 2</div>
+          </div>
+          <span class="cs-badge charging">● Mengisi</span>
+        </div>
+        <div class="cs-stats">
+          <div class="cs-stat">
+            <div class="cs-stat-val" id="c1-kwh" style="color:var(--teal)">3.47</div>
+            <div class="cs-stat-label">kWh Sesi Ini</div>
+          </div>
+          <div class="cs-stat">
+            <div class="cs-stat-val">6.8 kW</div>
+            <div class="cs-stat-label">Daya Saat Ini</div>
+          </div>
+          <div class="cs-stat">
+            <div class="cs-stat-val" id="c1-time">28:14</div>
+            <div class="cs-stat-label">Durasi</div>
+          </div>
+        </div>
+        <div class="cs-power-bar">
+          <div class="cs-power-fill" style="width:92%"></div>
+        </div>
+      </div>
+
+      <div class="cs-card">
+        <div class="cs-top">
+          <div>
+            <div class="cs-id">MC-MGL-002 · Slot A2</div>
+            <div class="cs-name">Charger 2 — Type 2</div>
+          </div>
+          <span class="cs-badge offline">● Offline</span>
+        </div>
+        <div class="cs-stats">
+          <div class="cs-stat">
+            <div class="cs-stat-val" style="color:var(--muted)">—</div>
+            <div class="cs-stat-label">kWh Sesi Ini</div>
+          </div>
+          <div class="cs-stat">
+            <div class="cs-stat-val" style="color:var(--muted)">—</div>
+            <div class="cs-stat-label">Daya Saat Ini</div>
+          </div>
+          <div class="cs-stat">
+            <div class="cs-stat-val" style="color:var(--red);font-size:11px">14 mnt</div>
+            <div class="cs-stat-label">Sejak Offline</div>
+          </div>
+        </div>
+        <div style="margin-top:10px;padding:10px;background:rgba(239,68,68,.06);border:1px solid rgba(239,68,68,.2);border-radius:10px;font-size:11px;color:var(--red)">
+          ⚠️ Charger tidak merespons. Operator sedang dihubungi.
+        </div>
+      </div>
+    </div>
+
+    <!-- PLN info -->
+    <div class="pln-card">
+      <div class="pln-title">Informasi Listrik PLN</div>
+      <div class="pln-row"><span class="pln-label">ID Pelanggan PLN</span><span class="pln-value">545213180247</span></div>
+      <div class="pln-row"><span class="pln-label">Tarif</span><span class="pln-value">B-3/TM (Bisnis Menengah)</span></div>
+      <div class="pln-row"><span class="pln-label">Konsumsi bulan ini</span><span class="pln-value teal">736 kWh (charger)</span></div>
+      <div class="pln-row"><span class="pln-label">Estimasi tagihan charger</span><span class="pln-value">~Rp 882.000</span></div>
+      <div class="pln-row"><span class="pln-label">Catatan</span><span class="pln-value" style="font-size:11px;color:var(--muted)">Tagihan PLN ditanggung oleh host. Biaya listrik sudah diperhitungkan dalam struktur host share.</span></div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════
+       PAGE: SESSIONS
+  ═══════════════════════════════ -->
+  <div class="page" id="page-sessions">
+    <div class="table-card">
+      <div class="table-header">
+        <div class="table-header-title">Sesi di Lokasi Anda</div>
+        <div style="font-family:var(--mono);font-size:11px;color:var(--muted)">Total: 84 sesi · Maret 2026</div>
+      </div>
+      <table class="data-table">
+        <thead>
+          <tr><th>Charger</th><th>Mulai</th><th>Durasi</th><th>Energi</th><th>Status</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="td-mono">A1</td>
+            <td class="td-mono">Hari ini 09:15</td>
+            <td class="td-mono" id="s1-time">28m 14s</td>
+            <td class="td-mono" style="color:var(--teal)" id="s1-kwh">3.47 kWh</td>
+            <td><span class="badge-live">● Berlangsung</span></td>
+          </tr>
+          <tr>
+            <td class="td-mono">A1</td>
+            <td class="td-mono">Kemarin 14:32</td>
+            <td class="td-mono">44m 02s</td>
+            <td class="td-mono">5.20 kWh</td>
+            <td><span class="badge-paid">✓ Selesai</span></td>
+          </tr>
+          <tr>
+            <td class="td-mono">A2</td>
+            <td class="td-mono">Kemarin 11:10</td>
+            <td class="td-mono">31m 45s</td>
+            <td class="td-mono">3.90 kWh</td>
+            <td><span class="badge-paid">✓ Selesai</span></td>
+          </tr>
+          <tr>
+            <td class="td-mono">A1</td>
+            <td class="td-mono">20 Mar 16:00</td>
+            <td class="td-mono">58m 10s</td>
+            <td class="td-mono">7.20 kWh</td>
+            <td><span class="badge-paid">✓ Selesai</span></td>
+          </tr>
+          <tr>
+            <td class="td-mono">A2</td>
+            <td class="td-mono">20 Mar 09:00</td>
+            <td class="td-mono">22m 30s</td>
+            <td class="td-mono">2.80 kWh</td>
+            <td><span class="badge-paid">✓ Selesai</span></td>
+          </tr>
+          <tr>
+            <td class="td-mono">A1</td>
+            <td class="td-mono">19 Mar 13:15</td>
+            <td class="td-mono">47m 55s</td>
+            <td class="td-mono">5.90 kWh</td>
+            <td><span class="badge-paid">✓ Selesai</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px">
+      <div class="metric-card">
+        <div class="metric-icon">🕐</div>
+        <div class="metric-val" style="font-size:20px">06:00 – 22:00</div>
+        <div class="metric-label">Jam Operasional</div>
+        <div class="metric-trend neutral">Senin – Minggu</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-icon">📈</div>
+        <div class="metric-val" style="font-size:20px">Jum-Sab</div>
+        <div class="metric-label">Hari Tersibuk</div>
+        <div class="metric-trend up">↑ 40% lebih banyak sesi</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-icon">⚡</div>
+        <div class="metric-val" style="font-size:20px">10:00–14:00</div>
+        <div class="metric-label">Jam Tersibuk</div>
+        <div class="metric-trend neutral">Rata-rata 3 sesi/jam</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════
+       PAGE: CONTRACT
+  ═══════════════════════════════ -->
+  <div class="page" id="page-contract">
+    <div class="contract-card">
+      <div class="contract-header">
+        <div class="contract-icon">📄</div>
+        <div>
+          <div class="contract-name">Kontrak Revenue-Share Maya Charge</div>
+          <div class="contract-id">Kontrak #MC-HOST-2024-UMY-001</div>
+        </div>
+        <span style="margin-left:auto;background:rgba(34,197,94,.1);color:var(--green);border:1px solid rgba(34,197,94,.2);border-radius:8px;padding:5px 12px;font-size:11px;font-weight:700">✓ Aktif</span>
+      </div>
+
+      <div class="contract-terms">
+        <div class="ct-item">
+          <div class="ct-label">Host Share Rate</div>
+          <div class="ct-value teal">20%</div>
+          <div class="ct-sub">dari pendapatan bersih</div>
+        </div>
+        <div class="ct-item">
+          <div class="ct-label">Mulai Berlaku</div>
+          <div class="ct-value">1 Jan 2024</div>
+          <div class="ct-sub">Berakhir: 31 Des 2028</div>
+        </div>
+        <div class="ct-item">
+          <div class="ct-label">Minimum Bulanan</div>
+          <div class="ct-value terra">Rp 150.000</div>
+          <div class="ct-sub">jika sesi < threshold</div>
+        </div>
+        <div class="ct-item">
+          <div class="ct-label">Tarif Pengisian</div>
+          <div class="ct-value">Rp 2.500/kWh</div>
+          <div class="ct-sub">ditetapkan oleh operator</div>
+        </div>
+        <div class="ct-item">
+          <div class="ct-label">Jadwal Pembayaran</div>
+          <div class="ct-value">Tanggal 1</div>
+          <div class="ct-sub">via Xendit ke BCA</div>
+        </div>
+        <div class="ct-item">
+          <div class="ct-label">Metode Pembayaran</div>
+          <div class="ct-value teal">Transfer Bank</div>
+          <div class="ct-sub">BCA ****4891</div>
+        </div>
+      </div>
+
+      <div class="contract-signed">
+        ✓ Ditandatangani oleh kedua pihak pada 28 Desember 2023 &nbsp;·&nbsp; <a href="#" style="color:var(--green)">Lihat PDF kontrak →</a>
+      </div>
+    </div>
+
+    <div class="contract-card" style="background:rgba(26,140,122,.03);border-color:rgba(26,140,122,.2)">
+      <div style="font-size:14px;font-weight:700;color:var(--earth);margin-bottom:14px">Informasi Host</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div>
+          <div style="font-size:10px;color:var(--muted);margin-bottom:4px">Nama Organisasi</div>
+          <div style="font-size:13px;font-weight:600;color:var(--earth)">Universitas Muhammadiyah Yogyakarta</div>
+        </div>
+        <div>
+          <div style="font-size:10px;color:var(--muted);margin-bottom:4px">NPWP</div>
+          <div style="font-family:var(--mono);font-size:12px;color:var(--earth)">01.234.567.8-901.000</div>
+        </div>
+        <div>
+          <div style="font-size:10px;color:var(--muted);margin-bottom:4px">NIB</div>
+          <div style="font-family:var(--mono);font-size:12px;color:var(--earth)">8120001234567</div>
+        </div>
+        <div>
+          <div style="font-size:10px;color:var(--muted);margin-bottom:4px">Rekening Payout</div>
+          <div style="font-size:13px;font-weight:600;color:var(--earth)">BCA 5381234891</div>
+        </div>
+        <div>
+          <div style="font-size:10px;color:var(--muted);margin-bottom:4px">Nama Pemegang Rekening</div>
+          <div style="font-size:13px;font-weight:600;color:var(--earth)">Universitas Muhammadiyah Yogyakarta</div>
+        </div>
+        <div>
+          <div style="font-size:10px;color:var(--muted);margin-bottom:4px">PKP Status</div>
+          <div style="font-size:13px;font-weight:600;color:var(--green)">✓ PKP Terdaftar</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<script>
+const pages = { overview:'Overview', payouts:'Riwayat Pembayaran', chargers:'Status Charger', sessions:'Sesi Pengisian', contract:'Kontrak' };
+
+function showPage(id, navEl) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  document.getElementById('topbar-title').textContent = pages[id] || id;
+  document.querySelectorAll('.nav-link').forEach(n => n.classList.remove('active'));
+  if (navEl) navEl.classList.add('active');
+}
+
+// Live charger counter (same session as driver app)
+let kwh = 3.47, secs = 1694;
+setInterval(() => {
+  kwh += 0.002;
+  secs++;
+  const m = Math.floor(secs/60), s = secs%60;
+  const timeStr = `${m}:${String(s).padStart(2,'0')}`;
+  const el1 = document.getElementById('c1-kwh');
+  const el2 = document.getElementById('c1-time');
+  const el3 = document.getElementById('s1-kwh');
+  const el4 = document.getElementById('s1-time');
+  if (el1) el1.textContent = kwh.toFixed(2);
+  if (el2) el2.textContent = timeStr;
+  if (el3) el3.textContent = kwh.toFixed(2) + ' kWh';
+  if (el4) el4.textContent = m + 'm ' + String(s).padStart(2,'0') + 's';
+}, 1000);
+
+// Last update counter
+let updateSecs = 2;
+setInterval(() => {
+  updateSecs++;
+  if (updateSecs > 30) updateSecs = 0;
+  const el = document.getElementById('last-update');
+  if (el) el.textContent = updateSecs + ' dtk lalu';
+}, 1000);
+</script>
+</body>
+</html>
